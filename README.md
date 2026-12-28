@@ -39,7 +39,8 @@ Voice works in Chrome, Edge and Safari. In other browsers, type instead.
 ## Files
 
 - `index.html`, `room.css`, `room.js`: the room
-- `img/gym.svg`: the Crunch gym backdrop
-- `img/kick.svg`, `rosa.svg`, `marco.svg`, `sofia.svg`: illustrated portraits (original drawings, not real people)
+- `img/gym.jpg`: the Crunch gym set (AI-generated, with the Crunch Personal Training logo on the lit sign)
+- `img/kick.jpg`, `rosa.jpg`, `marco.jpg`, `sofia.jpg`: photo-style portraits, AI-generated faces of fictional people
 - `img/crunch-pt-logo.png`: the Crunch Personal Training logo
+
 - A meeting runs up to 10 minutes, because each agent is set to end a conversation at 10 minutes. The clock turns orange near the end.
