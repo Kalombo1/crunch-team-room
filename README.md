@@ -39,7 +39,7 @@ Voice works in Chrome, Edge and Safari. In other browsers, type instead.
 ## Files
 
 - `index.html`, `room.css`, `room.js`: the room
-- `img/gym.jpg`: the Crunch gym set (AI-generated, with the Crunch Personal Training logo on the lit sign)
+- `img/gym.jpg`: a big commercial Crunch gym floor with a HIIT zone (AI-generated, with the Crunch Personal Training logo on the lit sign)
 - `img/kick.jpg`, `rosa.jpg`, `marco.jpg`, `sofia.jpg`: photo-style portraits, AI-generated faces of fictional people
 - `img/crunch-pt-logo.png`: the Crunch Personal Training logo
 
