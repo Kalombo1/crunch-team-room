@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Crunch Pembroke Pines · Team room</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://api.elevenlabs.io wss://*.elevenlabs.io; base-uri 'none'; form-action 'none'">
+<link rel="icon" href="img/crunch-pt-logo.png">
+<link rel="stylesheet" href="room.css?v=1">
+</head><body>
+<div id="gym" aria-hidden="true"><img src="img/gym.svg" alt=""></div>
+<main id="room" class="idle">
+  <header id="brand">
+    <img src="img/crunch-pt-logo.png" alt="Crunch Personal Training">
+    <div><p class="eyebrow">CRUNCH PEMBROKE PINES</p><h1 id="title">Team room</h1></div>
+    <span id="clock" hidden>0:00</span>
+    <div id="lang" role="group" aria-label="Language / Idioma"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></div>
+  </header>
+
+  <section id="door">
+    <div id="faces"></div>
+    <p id="why">This room opens from a private link.</p>
+    <button id="go" class="hot" hidden>Start the meeting</button>
+  </section>
+
+  <section id="table" hidden>
+    <div id="stage">
+      <figure id="screen"><img id="face" alt=""><figcaption id="tag"></figcaption></figure>
+      <div id="floor" aria-live="polite"><p id="name"></p><p id="role"></p><p id="words"></p></div>
+    </div>
+    <div id="seats" role="group" aria-label="Your team"></div>
+    <div id="bar">
+      <button id="talk" class="hot" aria-pressed="false">Talk</button>
+      <button id="round">Hear from everyone</button>
+      <button id="skip">Next</button>
+      <form id="form"><label for="line">Or type</label><input id="line" autocomplete="off"><button id="sendb">Send</button></form>
+      <button id="said" aria-expanded="false">What was said</button>
+      <button id="end">End meeting</button>
+    </div>
+  </section>
+
+  <aside id="side" aria-label="What was said" hidden>
+    <div id="top"><h2 id="saidh">What was said</h2><button id="copy">Copy</button><button id="shut">Close</button></div>
+    <ol id="log"></ol>
+  </aside>
+</main>
+<script src="room.js?v=1"></script>
+</body></html>
