@@ -97,3 +97,6 @@ button { cursor: pointer; }
 /* team grouping 50% more see-through (Dec 29) */
 #door { background: rgba(14,14,18,.275); backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
 #seats button { background: rgba(14,14,18,.275) !important; backdrop-filter: blur(3px); -webkit-backdrop-filter: blur(3px); }
+/* Dec 29: top bar and the panels below it share one see-through look (he liked the see-through top bar) */
+#brand, #door, #floor, #bar, #side, #seats button { background: rgba(14,14,18,.14) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-color: rgba(255,255,255,.14); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.6); }
+#brand #lang { background: rgba(14,14,18,.45); border-radius: 999px; }
