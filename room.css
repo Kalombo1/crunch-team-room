@@ -81,3 +81,8 @@ button { cursor: pointer; }
 #faces figure[role="button"] { cursor: pointer; transition: transform .15s; }
 #faces figure[role="button"]:hover, #faces figure[role="button"]:focus-visible { transform: translateY(-3px); outline: none; }
 #faces figure[role="button"]:focus-visible img { outline: 3px solid #fff; outline-offset: 2px; }
+
+/* One-on-one in the office: the panels under the agent turn partly see-through so the gym window shows; the top bar stays as is. */
+#gym img.office { filter: brightness(.9) saturate(1.05); }
+#room.solo #floor, #room.solo #bar, #room.solo #side, #room.solo #seats button { background: rgba(14,14,18,.32) !important; backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px); text-shadow: 0 1px 4px rgba(0,0,0,.95); }
+#room.solo #line { background: rgba(0,0,0,.25); }

@@ -242,6 +242,16 @@
     }
     return hit / w.length >= 0.6;
   }
+  // Words over her voice that aren't hers: her own name from him, a language switch, or a few words that barely match what she is saying.
+  function overHer(text, fin) {
+    const w = words(text); if (!w.length) return false;
+    const out = new Set(heardOut.flatMap(t => words(t.text || ""))); const stems = new Set([...out].map(x => x.slice(0, 4)));
+    const fresh = w.filter(x => !out.has(x) && !(x.length > 3 && stems.has(x.slice(0, 4))));
+    const who = current ? current.p : null;
+    if (who && fresh.some(x => (who.alias || []).includes(x))) return true;
+    if (/\b(spanish|espanol|english|ingles)\b/.test(fresh.join(" "))) return true;
+    return w.length >= (fin ? 3 : 4) && fresh.length / w.length >= 0.75;
+  }
   // Leading words that are hers (her echo before she went quiet) come off the front of what he said.
   function stripEcho(text) {
     const out = new Set(heardOut.flatMap(t => words(t.text || ""))); const w = text.split(/\s+/);
@@ -259,16 +269,25 @@
     face(null); $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = W().listening;
   }
   // A level meter on the mic (with the browser's echo cancelling on), compared with what the speakers are playing.
-  let micA = null, outA = null, outBus = null, ratio = 0.15, floorLvl = 0.004, loud = 0, playedFor = 0;
+  let micA = null, outA = null, outBus = null, floorLvl = 0.004, loud = 0, playedFor = 0;
+  const mHist = [], oHist = [], rHist = [];
   const rms = a => { const d = new Float32Array(a.fftSize); a.getFloatTimeDomainData(d); let x = 0; for (let i = 0; i < d.length; i++) x += d[i] * d[i]; return Math.sqrt(x / d.length); };
+  const avg = a => a.reduce((x, y) => x + y, 0) / (a.length || 1);
+  // Her echo is roughly a steady share of what the speakers play. Average both over about half a second (so a lag
+  // between speaker and mic doesn't matter), learn that share from the last few seconds of her talking, and call it
+  // Kalombo when the mic stays well above it for about a quarter second.
+  function echoShare() { if (rHist.length < 8) return 0.6; const r = [...rHist].sort((x, y) => x - y); return r[Math.floor(r.length * 0.8)]; }
   function meter() {
     if (!micA || !outA || !live || muted || blocked) return;
     const m = rms(micA), o = rms(outA);
-    if (!audible()) { floorLvl = floorLvl * 0.95 + m * 0.05; loud = 0; playedFor = 0; return; }
+    mHist.push(m); oHist.push(o); if (mHist.length > 10) { mHist.shift(); oHist.shift(); }
+    const M = avg(mHist.slice(-5)), O = avg(oHist);
+    if (!audible() && O < 0.003) { floorLvl = floorLvl * 0.95 + m * 0.05; loud = 0; playedFor = 0; return; }
     playedFor++;
-    const echoGuess = o * ratio + floorLvl * 2;
-    if (m > Math.max(echoGuess * 2.5, floorLvl * 4, 0.012)) loud++; else { loud = Math.max(0, loud - 1); if (o > 0.01) { const k = playedFor < 20 ? 0.15 : 0.03; ratio = ratio * (1 - k) + Math.min(1.5, m / o) * k; } }
-    if (playedFor > 6 && loud >= 6) { loud = 0; bargeIn(); }
+    const share = echoShare(), guess = O * share + floorLvl;
+    const hot = M > Math.max(guess * 1.7, floorLvl * 3, 0.006);
+    if (hot) loud++; else { loud = Math.max(0, loud - 1); if (O > 0.008 && playedFor > 6) { rHist.push(Math.min(3, avg(mHist) / O)); if (rHist.length > 160) rHist.shift(); } }
+    if (playedFor > 6 && loud >= 5) { loud = 0; bargeIn(); }
   }
   const want = () => live && !over && SR && !muted && !blocked;
   function listen() {
@@ -283,7 +302,7 @@
         // Her own voice comes back through the mic. Throw it away, unless he clearly says stop or wait.
         let heard = "";
         for (let i = Math.max(base, e.resultIndex); i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = i + 1; }
-        if (CUT.test(plain(heard))) bargeIn();
+        if (CUT.test(plain(heard)) || overHer(heard, e.results[n - 1].isFinal)) bargeIn();
         return;
       }
       let saw = false; interim = ""; interimAt = -1;
@@ -390,7 +409,7 @@
   let micStream = null;
   async function start(only) {
     if (live || $("go").disabled) return;
-    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) g.src = "img/office.jpg?v=2"; labels(); }
+    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=2"; g.classList.add("office"); } $("room").classList.add("solo"); labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     try { outBus = ctx.createGain(); outBus.connect(ctx.destination); outA = ctx.createAnalyser(); outA.fftSize = 1024; outBus.connect(outA); } catch (e) { outBus = null; }
@@ -419,7 +438,9 @@
   labels(); face(null);
   if (!valid) return;
   $("go").hidden = false; $("go").onclick = () => start();
-  $("talk").onclick = toggleMic; $("end").onclick = () => finishAll(W().allleft);
+  $("talk").onclick = toggleMic;
+  $("screen").onclick = () => { if (live && (current || audible())) bargeIn(); };
+  addEventListener("keydown", e => { if (e.code === "Space" && live && document.activeElement === document.body && (current || audible())) { e.preventDefault(); bargeIn(); } }); $("end").onclick = () => finishAll(W().allleft);
   // Hear from everyone: each one, in turn, says her job title, her job and how she helps the trainers reach the goal. No hand-offs during the round.
   function intro(p) {
     const j = JOB[p.k] || {};
