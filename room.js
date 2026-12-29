@@ -102,6 +102,7 @@
       if (t.after == null) t.after = a.event_id - 1;
       t.chunks.push(pcm(a.audio_base_64)); t.last = Date.now(); if (t === current) feed();
     } else if (m.type === "agent_response") {
+      fxText(p.n, m.agent_response_event.agent_response || "");
       const s = (m.agent_response_event.agent_response || "").replace(/\[[a-z ]+\]/gi, "").replace(/^\s*(team meeting|reunión de equipo)[.:]\s*/i, "").replace(/\s+/g, " ").trim(); if (!s) return;
       t.text = t.text && !s.startsWith(t.text) ? t.text + " " + s : s; t.said = t.last = Date.now();
       if (!t.entry) { t.entry = { who: p.n, text: t.text, c: p.c, heard: false }; log.push(t.entry); } else t.entry.text = t.text;
@@ -212,6 +213,7 @@
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
     const fromNick = !!meet && meet.phase !== "intro";
     write({ who: fromNick ? "Nick" : host, text, heard: true });
+    fxText(fromNick ? "Nick" : host, text);
     const pl = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
     const toEs = / (in spanish|en espanol|hablen en espanol|habla en espanol|spanish please|speak spanish) /.test(pl) || (lang === "en" && (pl.match(/ (que|por|para|como|esta|hola|todos|ustedes|equipo|gracias|ahora|quiero|nuestro|bienvenidos) /g) || []).length >= 2);
     const toEn = / (in english|en ingles|english please|speak english|hablen en ingles) /.test(pl);
@@ -395,10 +397,12 @@
         else if (tr && !isEcho) { interim = tr; interimAt = i; saw = true; lastFinal = false; }
       }
       if (!saw) return;
+      fxHost();
+      if (pending && !cutIn) retract();
       lastHeard = Date.now();
       const said = [...finals, interim].join(" ").trim();
       if ((current || ahead || queue.length) && (finals.length || words(said).length >= 2 || CUT.test(plain(said)))) bargeIn();
-      if (!current) { face(null); $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = said; }
+      if (!current) { face(null); $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = ""; }
     };
     r.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { blocked = true; mic(); } };
     r.onend = () => { if (rec !== r) return; rec = null; fails++; restartAt = Date.now() + (fails > 3 ? 2000 : 250); };
@@ -407,6 +411,15 @@
   function stopListening() { const r = rec; rec = null; if (r) { try { r.abort(); } catch (e) {} } finals = []; interim = ""; }
   // Called every 200 ms: keep the mic on, and hand over what Kalombo said once he pauses.
   let lastAud = 0;
+  // He only paused: more words came before she made a sound. Take back what was sent, so the whole sentence goes as one.
+  let pending = null;
+  function retract() {
+    const pd = pending; pending = null;
+    if (!pd || Date.now() - pd.at > 3000 || current !== pd.turn || !current || current.after != null || audible()) return false;
+    if (pd.entry) { const i = log.indexOf(pd.entry); if (i >= 0) log.splice(i, 1); try { pd.entry.node.parentNode.remove(); } catch (e) {} team.forEach(x => { x.seen = Math.min(x.seen, log.length); }); }
+    const t = current; t.dead = true; if (t.p.turn === t) t.p.turn = null; if (t.entry) { const j = log.indexOf(t.entry); if (j >= 0) log.splice(j, 1); team.forEach(x => { x.seen = Math.min(x.seen, log.length); }); } current = null; ahead && stopTurn(ahead, true); ahead = null; queue = [];
+    finals.unshift(pd.text); return true;
+  }
   function ear() {
     if (audible()) lastAud = Date.now();
     if (!want()) { if (rec) stopListening(); return; }
@@ -426,10 +439,12 @@
       return;
     }
     if (audible() && nearEnd() && !cutIn) return; // she is finishing her last sentence: his words go in right after
-    if (Date.now() - lastHeard < (phones ? (lastFinal ? 800 : 1800) : (lastFinal ? 1000 : 2000))) return;
+    if (Date.now() - lastHeard < (lastFinal ? 400 : 700)) return; // answer fast; if he was only pausing, his next words take this back (see retract)
     if (interim && interimAt >= 0) base = Math.max(base, interimAt + 1);
     finals = []; interim = ""; interimAt = -1;
+    const before = current, n0 = log.length;
     hostSays(said);
+    pending = current && current !== before ? { text: said, at: Date.now(), turn: current, entry: log.slice(n0).find(x => x.heard && (x.who === host || x.who === "Nick")) } : null;
   }
   function mic() {
     const b = $("talk");
@@ -456,7 +471,7 @@
     $("seats").replaceChildren(...shown.map(p => {
       const there = team.includes(p);
       const b = el("button", null, (current && current.p === p ? "on" : "") + (!there ? " soon" : live && !p.ws ? " gone" : ""));
-      b.style.setProperty("--c", p.c);
+      b.style.setProperty("--c", p.c); try { b.dataset.k = p.k; } catch (e) {}
       const pic = el("img"); pic.src = FACE(p.k); pic.alt = "";
       const status = !there ? p[lang] + " · " + W().soon : live && !p.ws ? W().left : current && current.p === p ? (current.said ? W().speaking : W().thinking) : p.note ? W()[p.note] : p[lang];
       b.append(pic, el("span", p.n), el("small", status));
@@ -473,13 +488,94 @@
     const li = el("li"); li.style.setProperty("--c", x.c || ""); li.append(el("b", x.who), x.node = el("span", x.text)); $("log").append(li); $("log").scrollTop = 1e9;
   }
   function show(t) {
-    face(t.p); $("name").textContent = t.p.n; $("name").style.color = t.p.c; $("role").textContent = t.p[lang]; $("words").textContent = t.text || "…";
+    face(t.p); $("name").textContent = t.p.n; $("name").style.color = t.p.c; $("role").textContent = t.p[lang]; $("words").textContent = ""; // captions stay off the screen; the words are in What was said
     if (t.entry && !t.entry.heard) { t.entry.heard = true; write(t.entry); } else if (t.entry && t.entry.node) t.entry.node.textContent = t.text;
     if (t.said && !t.shown) { t.shown = true; seats(); }
   }
   function quiet(msg) { seats(); face(null); $("name").textContent = ""; $("role").textContent = ""; $("words").textContent = msg || (!SR ? W().novoice : blocked ? W().blocked : muted ? W().muted : W().floor); }
   function left(p) { if (over) return; if (p.turn) { p.turn.failed = true; if (ahead === p.turn) ahead = null; } seats(); if (!team.some(x => x.ws)) finishAll(W().gone); }
-  const notes = () => log.filter(x => x.heard).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n\n");
+
+  /* ---------- life in the faces: glow, tilt, nods, all drawn in the browser, no cost ---------- */
+  const fx = { lvl: 0, hostAt: 0, look: 0, lean: 0, laugh: 0, energy: 0, nodAt: 0, hands: {}, last: {}, cues: [] };
+  const CUE = {
+    laugh: /\b(ha ?ha\w*|lol|jaja\w*|that'?s funny|hilarious)\b|\[(laughs?|laughing|chuckles?)\]/,
+    lean: /\$\s?\d|\b\d[\d,.]*\s?(%|percent|pounds|lbs|k)\b|\b(win|won|closed|signed|goal|goals|record|fifty thousand|50k)\b/,
+    hard: /\b(hurts?|pain|injur\w*|struggl\w*|hard time|tough|stress\w*|scared|worried|anxious|depress\w*|embarrass\w*|frustrat\w*|gave up|give up|passed away|divorce|surgery)\b/,
+    no: /(^|[.!?,]\s*)(no|nope|nah)\b|\b(not quite|i disagree|that'?s not right|don'?t think so|can'?t afford|too expensive|no time|need to think|maybe later|not sure|on my own|not interested)\b/,
+    agree: /\b(exactly|yes|yeah|yep|i agree|agreed|that'?s right|absolutely|great point|good point|for sure|definitely|sounds good|let'?s do it|sign me up|i'?m in|count me in|deal|i'?ll do it|exacto|de acuerdo|claro)\b/,
+    energy: /!|\b(amazing|awesome|love it|excited|let'?s go|incredible|fantastic)\b/
+  };
+  const LANE = { kick: /\b(new members?|nmu|joins?|assign\w*)\b/, rosa: /\b(retention|renew\w*|cancel\w*|freez\w*|at risk|win ?back)\b/, marco: /\b(program\w*|nutrition|meal plans?|jerome|workouts?)\b/, sofia: /\b(invoices?|past dues?|collected|payroll|revenue|contracts?)\b/, maya: /\b(kickoffs?|sales|role ?play|closing|scorecard|hiring|consultations?)\b/, elena: /\b(corporate|outreach|clinics?|companies|dealerships?|employers?)\b/, luna: /\b(content|stories|story|social media|posts?|spotlights?)\b/ };
+  const seatOf = k => document.querySelector('#seats button[data-k="' + k + '"]');
+  const imgOf = k => { const b = seatOf(k); return b && b.querySelector("img"); };
+  function listeners(who) { // the portraits that react to what someone just said
+    const out = [];
+    if (solo) { if (who !== solo.n) out.push($("face")); return out; }
+    team.forEach(p => { if (p.n !== who && p.ws && !(current && current.p === p)) { const i = imgOf(p.k); if (i) out.push(i); } });
+    return out;
+  }
+  const MOVES = {
+    nod: [[{ transform: "rotateX(0deg)" }, { transform: "rotateX(9deg) translateY(2px)" }, { transform: "rotateX(0deg)" }], 650],
+    agree: [[{ transform: "rotateX(0deg)" }, { transform: "rotateX(11deg) translateY(3px)" }, { transform: "rotateX(0deg)" }, { transform: "rotateX(11deg) translateY(3px)" }, { transform: "rotateX(0deg)" }], 1000],
+    empathy: [[{ transform: "rotateX(0deg)" }, { transform: "rotateX(7deg) translateY(2px)" }, { transform: "rotateX(0deg)" }], 1600],
+    shake: [[{ transform: "rotateY(0deg)" }, { transform: "rotateY(-9deg)" }, { transform: "rotateY(9deg)" }, { transform: "rotateY(-6deg)" }, { transform: "rotateY(0deg)" }], 900]
+  };
+  function move(el, kind, delay) { if (!el || !el.animate) return; const [k, ms] = MOVES[kind]; try { el.animate(k, { duration: ms, delay: delay || 0, easing: "ease-in-out", composite: "add" }); } catch (e) { try { el.animate(k, { duration: ms, delay: delay || 0 }); } catch (e2) {} } }
+  function cueLog(kind, who, why) {
+    const at = t0 ? Math.floor((Date.now() - t0) / 1000) : 0; fx.cues.push({ at, kind, who, why });
+    try { const li = el("li", null, "cue"); li.append(el("span", "· " + kind + " (" + who + ")")); $("log").append(li); } catch (e) {}
+  }
+  function fxText(who, raw) { try { fxText0(who, raw); } catch (e) {} }
+  function fxText0(who, raw) {
+    if (!live || !raw) return;
+    const t = plain(raw), now = Date.now(), why = raw.replace(/\s+/g, " ").slice(0, 70);
+    const fire = kind => { if (now - (fx.last[kind] || 0) < 4000) return false; fx.last[kind] = now; cueLog(kind, who, why); return true; };
+    if (CUE.laugh.test(t) && fire("laugh")) fx.laugh = now;
+    if (CUE.lean.test(t) && fire("lean-in")) fx.lean = now;
+    if (CUE.energy.test(raw) && fire("energy")) fx.energy = now;
+    const ls = listeners(who);
+    if (CUE.hard.test(t)) { if (fire("empathy nod")) ls.forEach((e, i) => move(e, "empathy", i * 120)); }
+    else if (CUE.no.test(t)) { if (fire("head shake")) ls.forEach((e, i) => move(e, "shake", i * 90)); }
+    else if (CUE.agree.test(t)) { if (fire("agreement nod")) ls.forEach((e, i) => move(e, "agree", i * 110)); }
+    if (!solo) team.forEach(p => { if (p.n === who || !p.ws) return; if ((" " + t.replace(/[^a-z0-9 ]/g, " ") + " ").includes(" " + plain(p.n) + " ") || (LANE[p.k] && LANE[p.k].test(t))) fx.hands[p.k] = now; });
+  }
+  function fxHost() { const now = Date.now(); if (now - fx.hostAt > 2500) fx.look = now; fx.hostAt = now; } // he started talking: everyone looks his way
+  let fxBuf = null;
+  const raf = typeof requestAnimationFrame === "function" ? requestAnimationFrame : f => setTimeout(f, 50);
+  function fxFrame() {
+    raf(fxFrame);
+    if (!live) return;
+    try { fxDraw(); } catch (e) {}
+  }
+  function fxDraw() {
+    const now = Date.now();
+    let v = 0; if (outA && audible()) { if (!fxBuf || fxBuf.length !== outA.fftSize) fxBuf = new Float32Array(outA.fftSize); outA.getFloatTimeDomainData(fxBuf); let s2 = 0; for (let i = 0; i < fxBuf.length; i += 4) s2 += fxBuf[i] * fxBuf[i]; v = Math.min(1, Math.sqrt(s2 / (fxBuf.length / 4)) * 9); }
+    if (fx.demo) v = 0.45 + 0.4 * Math.sin(now / 170) * Math.sin(now / 410);
+    if (now - fx.laugh < 1400) v = Math.min(1, v + 0.35 * Math.random());
+    if (now - fx.energy < 2200) v = Math.min(1, v * 1.4 + 0.1);
+    fx.lvl += (v - fx.lvl) * (v > fx.lvl ? 0.5 : 0.12);
+    const talking = current && current.said && (audible() || fx.demo), thinking = current && !current.said;
+    const sc = $("screen"); sc.style.setProperty("--lvl", talking ? fx.lvl.toFixed(3) : "0"); sc.classList.toggle("think", !!thinking); sc.classList.toggle("talk", !!talking);
+    const lean = now - fx.lean < 3200, look = now - fx.look < 2600, hostTalking = now - fx.hostAt < 900;
+    const fimg = $("face"); if (fimg) fimg.style.transform = (lean ? "scale(1.06) translateY(-4px)" : look && solo ? "scale(1.03)" : "");
+    if (hostTalking && now - fx.nodAt > 2600 + Math.random() * 1800) { fx.nodAt = now; const ls = listeners(host); if (ls.length) move(ls[Math.floor(Math.random() * ls.length)], "nod"); }
+    if (solo) return;
+    const order = team.map(p => p.k), spk = current ? order.indexOf(current.p.k) : -1;
+    team.forEach((p, i) => {
+      const b = seatOf(p.k); if (!b) return; const img = b.querySelector("img");
+      const me = current && current.p === p;
+      b.style.setProperty("--lvl", me && talking ? fx.lvl.toFixed(3) : "0");
+      b.classList.toggle("think", !!(me && thinking)); b.classList.toggle("talk", !!(me && talking));
+      b.classList.toggle("hand", !me && p.ws && now - (fx.hands[p.k] || 0) < 8000 && !(current && current.p === p));
+      let tf = "";
+      if (look && !me) tf = "scale(1.04)"; // eye contact: turn to him
+      else if (spk >= 0 && !me) tf = "perspective(260px) rotateY(" + (spk > i ? 12 : -12) + "deg)"; // turn toward whoever has the floor
+      if (lean) tf += " scale(1.06) translateY(-3px)";
+      if (img && img.style.transform !== tf) img.style.transform = tf;
+    });
+  }
+  raf(fxFrame);
+  const notes = () => log.filter(x => x.heard).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n\n") + (fx.cues.length ? "\n\nReactions in the room:\n" + fx.cues.map(c => Math.floor(c.at / 60) + ":" + String(c.at % 60).padStart(2, "0") + " " + c.kind + " (" + c.who + ": " + c.why + ")").join("\n") : "");
 
   function labels() {
     document.documentElement.lang = lang;
@@ -558,5 +654,17 @@
   $("said").onclick = () => { const open = $("side").hidden; $("side").hidden = !open; $("said").setAttribute("aria-expanded", String(open)); };
   $("shut").onclick = () => { $("side").hidden = true; $("said").setAttribute("aria-expanded", "false"); };
   $("copy").onclick = async () => { try { await navigator.clipboard.writeText(notes()); $("copy").textContent = W().copied; } catch (e) { const r = document.createRange(); r.selectNodeContents($("log")); getSelection().removeAllRanges(); getSelection().addRange(r); } setTimeout(() => { $("copy").textContent = W().copy; }, 2000); };
+
+  // ?fxdemo=1 : a silent preview of the faces' moves for checking the look. It connects to no one and uses no credits.
+  if (/[?&]fxdemo=1\b/.test(location.search) && valid) {
+    fx.demo = true; live = true; t0 = Date.now(); $("door").hidden = true; $("table").hidden = false; document.getElementById("room").className = "live";
+    team.forEach(p => { p.ws = { readyState: 3, send() {}, close() {} }; });
+    const solo1 = /[?&]solo=1\b/.test(location.search);
+    if (solo1) { solo = team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=2"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
+    const sp = team.find(x => x.k === "maya") || team[0];
+    current = { p: sp, said: true, text: "", chunks: [] }; seats(); show(current);
+    const lines = [[host, "I'd like to lose 15 pounds"], [host, "Exactly, sign me up!"], [host, "No, I can't afford that right now"], [host, "My knee hurts, it's been a struggle"], [host, "haha that's funny"], [host, "Rosa, what about renewals?"]];
+    let n = 0; setInterval(() => { fxHost(); const [w, l] = lines[n++ % lines.length]; fxText(w, l); if (n % 5 === 0) { current = { p: current.p, said: false, text: "", chunks: [] }; seats(); setTimeout(() => { current.said = true; seats(); }, 1800); } }, 2600);
+  }
   addEventListener("pagehide", () => team.forEach(p => { if (p.ws) p.ws.close(1000); }));
 })();
