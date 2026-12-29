@@ -11,7 +11,7 @@
   const SEATS = [
     { k: "kick",  n: "Kit",    en: "NMU Welcome",                   es: "Bienvenida NMU",                       c: "#ed7424", alias: ["kit", "kitt", "kid", "kick"] },
     { k: "rosa",  n: "Rosa",  en: "PT Retention Manager",          es: "Gerente de retención de PT",                        c: "#e2536b", alias: ["rosa", "rose", "rosie"] },
-    { k: "marco", n: "Marco", en: "PT Support",                    es: "Apoyo de PT",             c: "#f2b134", alias: ["marco", "marcos", "mark"] },
+    { k: "marco", n: "Marco", en: "PT Coordinator",                es: "Coordinador de PT",             c: "#f2b134", alias: ["marco", "marcos", "mark"] },
     { k: "sofia", n: "Sofía", en: "PT Desk Manager",               es: "Gerente del escritorio de PT",     c: "#d9415a", alias: ["sofia", "sophia", "sofie"] },
     { k: "maya",  n: "Maya",  en: "PT Sales Manager",              es: "Gerente de ventas de PT",          c: "#f08a4b", alias: ["maya", "maia", "mia"] },
     { k: "elena", n: "Elena", en: "Corporate Wellness / Outreach", es: "Bienestar corporativo",            c: "#c9a227", alias: ["elena", "helena", "elaina"] },
