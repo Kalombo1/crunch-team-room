@@ -100,3 +100,8 @@ button { cursor: pointer; }
 /* Dec 29: top bar and the panels below it share one see-through look (he liked the see-through top bar) */
 #brand, #door, #floor, #bar, #side, #seats button { background: rgba(14,14,18,.14) !important; backdrop-filter: none !important; -webkit-backdrop-filter: none !important; border-color: rgba(255,255,255,.14); text-shadow: 0 1px 4px rgba(0,0,0,.95), 0 0 12px rgba(0,0,0,.6); }
 #brand #lang { background: rgba(14,14,18,.45); border-radius: 999px; }
+/* meeting length picker on the opening screen */
+#mins { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; margin: 4px 0 14px; }
+#mins span { font-weight: 700; margin-right: 4px; }
+#mins button { background: rgba(14,14,18,.5); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 6px 14px; font: inherit; font-weight: 700; cursor: pointer; }
+#mins button.on { background: var(--orange); border-color: var(--orange); color: #111; text-shadow: none; }

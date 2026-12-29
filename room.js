@@ -26,11 +26,11 @@
     en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nick", meetdone: "The interview with Nick is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
-          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
+          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Las voces necesitan el enlace completo de la sala, el que termina en #room= y un código largo. Abre ese enlace una vez en esta computadora, y después esta dirección sencilla también abrirá la sala completa.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nick", meetdone: "La entrevista con Nick terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
-          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
+          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
   const W = () => WORDS[lang];
@@ -59,7 +59,9 @@
   }
   const valid = pack && Array.isArray(pack.team) && pack.team.length && pack.team.every(p => p && OK.test(p.url) && SEATS.some(s => s.k === p.k));
 
-  const host = "Kalombo", LIMIT = (pack && pack.limit) || 600;
+  const host = "Kalombo";
+  let mins = +localStorage.getItem("crunch-room-mins"); if (![15, 30, 45, 60].includes(mins)) mins = 30; // he picks the length on the opening screen
+  let LIMIT = mins * 60, warned = false;
   let phones = localStorage.getItem("crunchroom-phones") === "1"; // headphones: fast voice cut-in; off = room speaker mode
   let nick = false; // Nick (Nicolas Catapano, PT manager) sitting in, set by the button
   let solo = null; // set when Kalombo taps one face for a private one-on-one
@@ -281,7 +283,6 @@
   const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|un momento|perdon)\b/;
   function echo(text) {
     const w = words(text); if (!w.length) return true;
-    if (!audible() && Date.now() - lastAud > 2000) return false; // she has been quiet for 2 seconds: whatever comes in now is him
     const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
     const out = new Set(heardOut.flatMap(t => words(t.text || "")));
     if (!out.size) return false;
@@ -294,6 +295,13 @@
     }
     return hit / w.length >= 0.6;
   }
+  // A stop word counts only if she didn't just say it (or a word like it: "holding" comes back as "hold on").
+  function cutWord(text) {
+    const out = new Set([...heardOut, current].filter(Boolean).flatMap(t => words(t.text || ""))); const stems = new Set([...out].map(x => x.slice(0, 4)));
+    return CUT.test(words(text).filter(x => !out.has(x) && !stems.has(x.slice(0, 4))).join(" "));
+  }
+  // Her last couple of seconds: the whole answer is in and almost played. Let her finish the sentence (usually her question), then take his words.
+  const nearEnd = () => !!(current && current.complete && !current.chunks.length && ctx && cursor - ctx.currentTime < 2.2);
   // Words over her voice that aren't hers: her own name from him, a language switch, or a few words that barely match what she is saying.
   function overHer(text) {
     const w = words(text); if (!w.length) return false;
@@ -307,7 +315,6 @@
   // After a cut-in her voice can still trail into the mic: a line that is mostly her recent words is hers, not his.
   function herWords(text) {
     const w = words(text); if (w.length < 3) return false;
-    if (!audible() && Date.now() - lastAud > 2000) return false; // she has been quiet: it's him, even if he repeats her words (role-play)
     const out = new Set([...heardOut, current, ahead].filter(Boolean).flatMap(t => words(t.text || ""))); if (!out.size) return false;
     const stems = new Set([...out].map(x => x.slice(0, 4)));
     return w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length / w.length >= 0.7;
@@ -364,8 +371,13 @@
         let heard = "";
         for (let i = Math.max(base, e.resultIndex); i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = i + 1; }
         const fin = e.results[n - 1].isFinal, hw = heard.trim();
-        if (fin && hw && words(hw).length >= 2 && !herWords(hw) && !(CUT.test(plain(heard)) || overHer(heard))) write({ who: host + " (over " + (current ? current.p.n : "the speaker") + ")", text: hw, heard: true, side: true });
-        if (CUT.test(plain(heard)) || overHer(heard)) {
+        const stopIt = cutWord(heard) || overHer(heard);
+        if (stopIt && nearEnd()) { // she is on her last words: don't cut her question off, keep what he said for right after
+          const h = heard.trim(); if (h && !herWords(h)) { if (fin) finals.push(h); else { interim = h; interimAt = n - 1; } lastHeard = Date.now(); lastFinal = fin; }
+          return;
+        }
+        if (fin && hw && words(hw).length >= 2 && !herWords(hw) && !stopIt) write({ who: host + " (over " + (current ? current.p.n : "the speaker") + ")", text: hw, heard: true, side: true });
+        if (stopIt) {
           bargeIn(); // and keep what he said, so his words get an answer
           const h = heard.trim();
           if (h && !(CUT.test(plain(h)) && words(h).length <= 3)) { if (e.results[n - 1].isFinal) finals.push(h); else { interim = h; interimAt = n - 1; } lastHeard = Date.now(); lastFinal = e.results[n - 1].isFinal; }
@@ -410,6 +422,7 @@
       }
       return;
     }
+    if (audible() && nearEnd() && !cutIn) return; // she is finishing her last sentence: his words go in right after
     if (Date.now() - lastHeard < (phones ? (lastFinal ? 800 : 1800) : (lastFinal ? 1000 : 2000))) return;
     if (interim && interimAt >= 0) base = Math.max(base, interimAt + 1);
     finals = []; interim = ""; interimAt = -1;
@@ -469,6 +482,7 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     ["nick", "nick0"].forEach(id => { const b = $(id); if (b) { b.textContent = nick ? W().nickin : W().nickout; b.setAttribute("aria-pressed", String(nick)); } });
+    { const g = $("mins"); if (g && g.querySelector) { g.setAttribute("aria-label", W().len); g.querySelector("span").textContent = W().len; g.querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.m === mins); b.setAttribute("aria-pressed", String(+b.dataset.m === mins)); }); } }
     $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : lang === "es" ? "Sala del equipo" : "Team room";
     $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush; const hb = $("phones"); if (hb) { hb.textContent = phones ? W().hp : W().spk; hb.setAttribute("aria-pressed", String(phones)); } $("meet").textContent = W().meet; const fs = !!document.fullscreenElement; ["full", "full0"].forEach(id => { const b = $(id); if (b) { b.textContent = fs ? W().unfull : W().full; b.setAttribute("aria-pressed", String(fs)); } });
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
@@ -492,7 +506,8 @@
     live = true; over = false; t0 = Date.now(); room.className = "live";
     $("door").hidden = true; $("table").hidden = false; $("clock").hidden = false;
     tick = setInterval(() => {
-      settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 120 ? "late" : "";
+      settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 60 ? "late" : "";
+      if (!warned && s >= LIMIT - 60) { warned = true; write({ who: "Room", text: W().onemin, side: true }); }
       if (s >= LIMIT - 5) finishAll(W().timeup);
     }, 100);
     labels(); mic();
@@ -524,6 +539,7 @@
     if (live) { const e = { who: "Room", text: on ? "Nick joined the meeting." : "Nick left the meeting.", c: "#888", heard: true }; write(e); }
   }
   ["nick", "nick0"].forEach(id => { const b = $(id); if (b) b.onclick = () => setNick(!nick); });
+  { const g = $("mins"); if (g && g.querySelectorAll) g.querySelectorAll("button").forEach(b => b.onclick = () => { if (live) return; mins = +b.dataset.m; LIMIT = mins * 60; try { localStorage.setItem("crunch-room-mins", String(mins)); } catch (e) {} labels(); }); }
   $("screen").onclick = () => { if (live && (current || audible())) bargeIn(); };
   addEventListener("keydown", e => { if (e.code === "Space" && live && document.activeElement === document.body && (current || audible())) { e.preventDefault(); bargeIn(); } }); $("end").onclick = () => finishAll(W().allleft);
   // Hear from everyone: each one, in turn, says her job title, her job and how she helps the trainers reach the goal. No hand-offs during the round.

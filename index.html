@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://api.elevenlabs.io wss://*.elevenlabs.io; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/crunch-pt-logo.png">
-<link rel="stylesheet" href="room.css?v=15">
+<link rel="stylesheet" href="room.css?v=16">
 </head><body>
 <div id="gym" aria-hidden="true"><img src="img/gym.jpg?v=9" alt=""></div>
 <main id="room" class="idle">
@@ -20,6 +20,7 @@
   <section id="door">
     <div id="faces"></div>
     <p id="why">The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.</p>
+    <div id="mins" role="group" aria-label="Meeting length"><span>Meeting length</span><button data-m="15">15 min</button><button data-m="30" class="on">30 min</button><button data-m="45">45 min</button><button data-m="60">60 min</button></div>
     <button id="nick0" class="nick" aria-pressed="false">Nick is not in the meeting</button>
     <button id="full0" class="nick" aria-pressed="false">Full screen</button>
     <button id="go" class="hot" hidden>Start the meeting</button>
@@ -51,5 +52,5 @@
     <ol id="log"></ol>
   </aside>
 </main>
-<script src="room.js?v=36"></script>
+<script src="room.js?v=37"></script>
 </body></html>
