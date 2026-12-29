@@ -594,7 +594,7 @@
   let micStream = null;
   async function start(only) {
     if (live || $("go").disabled) return;
-    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=2"; g.classList.add("office"); } $("room").classList.add("solo"); labels(); }
+    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=3"; g.classList.add("office"); } $("room").classList.add("solo"); labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     try { outBus = ctx.createGain(); outBus.connect(ctx.destination); outA = ctx.createAnalyser(); outA.fftSize = 1024; outBus.connect(outA); } catch (e) { outBus = null; }
@@ -660,7 +660,7 @@
     fx.demo = true; live = true; t0 = Date.now(); $("door").hidden = true; $("table").hidden = false; document.getElementById("room").className = "live";
     team.forEach(p => { p.ws = { readyState: 3, send() {}, close() {} }; });
     const solo1 = /[?&]solo=1\b/.test(location.search);
-    if (solo1) { solo = team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=2"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
+    if (solo1) { solo = team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=3"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
     const sp = team.find(x => x.k === "maya") || team[0];
     current = { p: sp, said: true, text: "", chunks: [] }; seats(); show(current);
     const lines = [[host, "I'd like to lose 15 pounds"], [host, "Exactly, sign me up!"], [host, "No, I can't afford that right now"], [host, "My knee hurts, it's been a struggle"], [host, "haha that's funny"], [host, "Rosa, what about renewals?"]];
