@@ -9,7 +9,7 @@
 
   // The seven seats, in the order the link lists them. The last three stay empty until those agents are built.
   const SEATS = [
-    { k: "kick",  n: "Kit",    en: "NMU Welcome",                   es: "Bienvenida NMU",                       c: "#ed7424", alias: ["kit", "kitt", "kid", "kick"] },
+    { k: "kick",  n: "Kit",    en: "NMU Welcome Strategist",        es: "Estratega de bienvenida NMU",                       c: "#ed7424", alias: ["kit", "kitt", "kid", "kick"] },
     { k: "rosa",  n: "Rosa",  en: "PT Retention Manager",          es: "Gerente de retención de PT",                        c: "#e2536b", alias: ["rosa", "rose", "rosie"] },
     { k: "marco", n: "Marco", en: "PT Coordinator",                es: "Coordinador de PT",             c: "#f2b134", alias: ["marco", "marcos", "mark"] },
     { k: "sofia", n: "Sofía", en: "PT Desk Manager and Team Leader", es: "Gerente del escritorio de PT y líder del equipo",     c: "#d9415a", alias: ["sofia", "sophia", "sofie"] },
