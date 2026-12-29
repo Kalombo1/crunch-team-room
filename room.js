@@ -127,12 +127,16 @@
     if (!send(p, { type: "user_message", text: parts.join("\n\n") })) t.failed = true;
     return t;
   }
+  // A round ("Hear from everyone"): everyone in lane order, each finishing before the next. Only "stop" or "wait" breaks in.
+  let roundOn = false;
+  function startRound() { clearFloor(); hops = HOPS; roundOn = true; queue = team.filter(p => p.ws).map(p => ({ p, why: intro(p) })); next(); }
+  const ROUND = /\b(introduce|introductions|hear from everyone|roll call|go around|around the room|present(e|a)n(se)?|presentaci[oó]n|cada una|una por una|one by one|one at a time)\b/;
   function next() {
     if (over) return;
     if (!current) {
       if (ahead) { current = ahead; ahead = null; } else if (queue.length) { const q = queue.shift(); current = ask(q.p, q.why); }
       if (current) { seats(); current.shown = false; show(current); feed(); settle(); }
-      else quiet();
+      else { roundOn = false; quiet(); }
     }
     if (current && current.said && !ahead && queue.length) { const q = queue.shift(); ahead = ask(q.p, q.why); }
   }
@@ -162,7 +166,10 @@
   }
   function hostSays(text) {
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
-    clearFloor(); hops = 0; write({ who: host, text, heard: true }); call(pick(text));
+    write({ who: host, text, heard: true });
+    const named = team.filter(p => p.alias.some(a => (" " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ").includes(" " + a + " ")));
+    if (ROUND.test(plain(text)) && named.length !== 1) { startRound(); return; }
+    roundOn = false; clearFloor(); hops = 0; call(pick(text));
   }
 
   /* ---------- sound ---------- */
@@ -197,7 +204,7 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let muted = false, blocked = false, rec = null, base = 0, finals = [], interim = "", interimAt = -1, lastHeard = 0, lastFinal = false, restartAt = 0, fails = 0;
   const words = x => plain(x).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(Boolean);
-  const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|para|alto|un momento|perdon)\b/;
+  const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|un momento|perdon)\b/;
   function echo(text) {
     const w = words(text); if (!w.length) return true;
     const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
@@ -205,7 +212,11 @@
     if (!out.size) return false;
     const stems = new Set([...out].map(x => x.slice(0, 4)));
     const hit = w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length;
-    if (w.length < 3 && audible() && !CUT.test(w.join(" "))) return true; // too short to tell over a voice
+    if (audible()) {
+      if (CUT.test(w.filter(x => !out.has(x)).join(" "))) return false; // a "stop" she didn't just say herself
+      if (w.length < 4) return true; // too short to tell over a voice
+      return hit / w.length >= 0.35; // speech recognition garbles the speakers, so a third of her words is enough to call it her
+    }
     return hit / w.length >= 0.6;
   }
   const want = () => live && !over && SR && !muted && !blocked;
@@ -223,6 +234,12 @@
         else if (tr && !isEcho) { interim = tr; interimAt = i; saw = true; lastFinal = false; }
       }
       if (!saw) return;
+      if (roundOn) {
+        const heard = plain([...finals, interim].join(" "));
+        finals = []; interim = ""; interimAt = -1; base = e.results.length;
+        if (CUT.test(heard)) { roundOn = false; clearFloor(); quiet(); }
+        return;
+      }
       lastHeard = Date.now();
       const said = [...finals, interim].join(" ").trim();
       if ((current || ahead || queue.length) && (finals.length || words(said).length >= 2 || CUT.test(plain(said)))) clearFloor();
@@ -270,7 +287,7 @@
       const status = !there ? p[lang] + " · " + W().soon : live && !p.ws ? W().left : current && current.p === p ? (current.said ? W().speaking : W().thinking) : p.note ? W()[p.note] : p[lang];
       b.append(pic, el("span", p.n), el("small", status));
       b.disabled = !there || (live && !p.ws);
-      b.onclick = () => { if (!live) return; clearFloor(); hops = 0; call([p], host + " turned to you."); };
+      b.onclick = () => { if (!live) return; roundOn = false; clearFloor(); hops = 0; call([p], host + " turned to you."); };
       return b;
     }));
     $("faces").replaceChildren(...[...team, ...empty].map(p => { const f = el("figure", null, team.includes(p) ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", team.includes(p) ? p[lang] : p[lang] + " · " + W().soon)); return f; }));
@@ -330,11 +347,11 @@
   // Hear from everyone: each one, in turn, says her job title, her job and how she helps the trainers reach the goal. No hand-offs during the round.
   function intro(p) {
     const j = JOB[p.k] || {};
-    return host + " wants to hear from everyone, one at a time. Introduce yourself in about 20 to 30 seconds, three or four short spoken sentences: your name and job title (" + p.en + "), what your job is, and how you help the department reach its goal of $50,000 a month in collected PT revenue in 2027. " +
+    return host + " wants to hear from everyone, one at a time. Introduce yourself clearly in about 30 to 45 seconds, four to six short spoken sentences: your name and job title (" + p.en + "), what your job is, your goals and the numbers you are measured on, and how your job helps the department reach $50,000 a month in collected PT revenue in 2027. Finish your whole introduction. " +
       GOAL + " Your job description: " + (j.about || "") + " How you help the trainers reach $50K: " + (j.how || "") + ". What you do: " + (j.does || "") + " " + (j.stake || "") + " You are measured on: " + (j.nums || "") + ". " +
       "Don't ask a teammate anything this time; the next teammate speaks after you.";
   }
-  $("round").onclick = () => { if (!live) return; clearFloor(); hops = HOPS; queue = team.filter(p => p.ws).map(p => ({ p, why: intro(p) })); next(); };
+  $("round").onclick = () => { if (!live) return; startRound(); };
   $("skip").onclick = () => { if (current) { const t = current; if (t.entry) t.entry.cut = true; stopTurn(t, !t.entry); hush(); current = null; next(); } };
   $("form").onsubmit = e => { e.preventDefault(); const v = $("line").value; $("line").value = ""; hostSays(v); };
   $("said").onclick = () => { const open = $("side").hidden; $("side").hidden = !open; $("said").setAttribute("aria-expanded", String(open)); };
