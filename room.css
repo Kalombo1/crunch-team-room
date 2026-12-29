@@ -121,3 +121,12 @@ button { cursor: pointer; }
 /* big screen across the room */
 @media (min-width: 1700px) { #room { max-width: 1500px; } #name { font-size: 44px; } #role { font-size: 20px; } #seats { grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); } #seats img { width: 72px; height: 72px; } #seats button { grid-template-columns: 72px 1fr; } #seats span { font-size: 22px; } #seats small { font-size: 16px; } #bar button { font-size: 18px; } #faces { grid-template-columns: repeat(7, 1fr); } #faces img { max-width: 220px; } #faces figcaption { font-size: 22px; } }
 @media (min-width: 2600px) { #room { max-width: 2200px; } #stage { grid-template-columns: minmax(300px, 560px) 1fr; } #name { font-size: 64px; } #seats img { width: 110px; height: 110px; } #seats button { grid-template-columns: 110px 1fr; } #seats span { font-size: 32px; } #seats small { font-size: 22px; } #faces img { max-width: 320px; } }
+
+/* seats: all seven on one row, portraits big enough to see them turn */
+#seats { grid-template-columns: repeat(7, minmax(0, 1fr)); }
+#seats button { grid-template-columns: 1fr; grid-template-rows: auto auto auto; justify-items: center; text-align: center; padding: 10px 6px; }
+#seats img { grid-row: auto; width: 72px; height: 72px; border-radius: 12px; }
+#seats small { font-size: 11px; }
+@media (max-width: 720px) { #seats { grid-template-columns: repeat(4, minmax(0, 1fr)); } #seats img { width: 52px; height: 52px; } }
+@media (min-width: 1700px) { #seats img { width: 110px; height: 110px; } #seats button { grid-template-columns: 1fr; } }
+@media (min-width: 2600px) { #seats img { width: 160px; height: 160px; } }

@@ -569,7 +569,7 @@
       b.classList.toggle("hand", !me && p.ws && now - (fx.hands[p.k] || 0) < 8000 && !(current && current.p === p));
       let tf = "";
       if (look && !me) tf = "scale(1.04)"; // eye contact: turn to him
-      else if (spk >= 0 && !me) tf = "perspective(260px) rotateY(" + (spk > i ? 12 : -12) + "deg)"; // turn toward whoever has the floor
+      else if (spk >= 0 && !me) tf = "perspective(260px) rotateY(" + (spk > i ? 15 : -15) + "deg)"; // turn toward whoever has the floor
       if (lean) tf += " scale(1.06) translateY(-3px)";
       if (img && img.style.transform !== tf) img.style.transform = tf;
     });
