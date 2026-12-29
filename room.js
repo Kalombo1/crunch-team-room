@@ -81,7 +81,7 @@
         if (m.type === "ping") { ws.send(JSON.stringify({ type: "pong", event_id: m.ping_event.event_id })); return; }
         if (m.type === "conversation_initiation_metadata") {
           const f = /pcm_(\d+)/.exec(m.conversation_initiation_metadata_event.agent_output_audio_format || ""); if (f) p.rate = +f[1];
-          ready = true; clearTimeout(t); ws.send(JSON.stringify({ type: "contextual_update", text: "nick_present: " + (nick ? "yes" : "no") })); res(p); return;
+          ready = true; clearTimeout(t); ws.send(JSON.stringify({ type: "contextual_update", text: "nick_present: " + (nick ? "yes" : "no") })); ws.send(JSON.stringify({ type: "contextual_update", text: "meeting_length_minutes: " + mins })); res(p); return;
         }
         onEvent(p, m);
       };
@@ -123,6 +123,8 @@
       "Everyone in the room hears everything that is said. You may ask one teammate a question by name, for example \"Rosa, what do you see?\", and they will answer you. Do it only when it helps " + host + ", and answer a teammate who asks you something. " + host + " can cut in at any time, and his word comes first. " +
       "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
   }
+  // How long the meeting is and how much is left, so each agent can pace to the close.
+  const timeLine = () => { const used = t0 ? Math.floor((Date.now() - t0) / 60000) : 0, left = Math.max(0, mins - used); return "meeting_length_minutes: " + mins + ". minutes_left: " + left + (left <= 1 ? ". The meeting ends in about a minute: wrap up now." : "."); };
   const nickLine = () => nick
     ? "nick_present: yes"
     : "nick_present: no";
@@ -138,6 +140,7 @@
     if (p.unheard) parts.push(host + " spoke up before anyone heard your last answer. Say it again only if it still matters.");
     p.unheard = false;
     parts.push(nickLine());
+    parts.push(timeLine());
     parts.push(tongue());
     parts.push((why ? why + " " : "") + "It's your turn.");
     const t = { p, why, chunks: [], text: "", at: Date.now(), last: 0, minEvent: p.lastEvent || 0 }; p.turn = t;
@@ -507,7 +510,7 @@
     $("door").hidden = true; $("table").hidden = false; $("clock").hidden = false;
     tick = setInterval(() => {
       settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 60 ? "late" : "";
-      if (!warned && s >= LIMIT - 60) { warned = true; write({ who: "Room", text: W().onemin, side: true }); }
+      if (!warned && s >= LIMIT - 60) { warned = true; write({ who: "Room", text: W().onemin, side: true }); team.forEach(p => { try { if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify({ type: "contextual_update", text: "minutes_left: 1. The meeting ends in about a minute: wrap up now." })); } catch (e) {} }); }
       if (s >= LIMIT - 5) finishAll(W().timeup);
     }, 100);
     labels(); mic();
