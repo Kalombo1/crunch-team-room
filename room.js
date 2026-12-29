@@ -70,13 +70,13 @@
     return new Promise((res, rej) => {
       const ws = new WebSocket(p.url, ["convai"]); p.ws = ws; let ready = false;
       const t = setTimeout(() => { if (!ready) { ws.close(); rej(new Error("slow")); } }, 15000);
-      ws.onopen = () => ws.send(JSON.stringify({ type: "conversation_initiation_client_data", dynamic_variables: { nick_present: nick ? "yes" : "no" } }));
+      ws.onopen = () => ws.send(JSON.stringify({ type: "conversation_initiation_client_data" }));
       ws.onmessage = e => {
         let m; try { m = JSON.parse(e.data); } catch (_) { return; }
         if (m.type === "ping") { ws.send(JSON.stringify({ type: "pong", event_id: m.ping_event.event_id })); return; }
         if (m.type === "conversation_initiation_metadata") {
           const f = /pcm_(\d+)/.exec(m.conversation_initiation_metadata_event.agent_output_audio_format || ""); if (f) p.rate = +f[1];
-          ready = true; clearTimeout(t); res(p); return;
+          ready = true; clearTimeout(t); ws.send(JSON.stringify({ type: "contextual_update", text: "nick_present: " + (nick ? "yes" : "no") })); res(p); return;
         }
         onEvent(p, m);
       };
@@ -119,8 +119,8 @@
       "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
   }
   const nickLine = () => nick
-    ? "NICK: Nick (Nicolas Catapano), the PT manager the team answers to, is in this meeting (nick_present = yes). Give Kalombo updates and decisions, and give Nick clear calls to action for the team, naming him."
-    : "NICK: Nick, the PT manager, is not in this meeting (nick_present = no). Speak only to Kalombo.";
+    ? "nick_present: yes"
+    : "nick_present: no";
   const tongue = () => lang === "es"
     ? "IDIOMA: Kalombo está hablando en español. Responde todo en español latinoamericano neutro y cálido, de la primera a la última palabra. No cambies al inglés en ningún momento, aunque estas instrucciones y notas estén en inglés; traduce tú lo que haga falta. Sigue en español en esta reunión hasta que Kalombo cambie al inglés."
     : "LANGUAGE: Kalombo is speaking English right now. Answer entirely in English, from the first word to the last.";
@@ -220,7 +220,7 @@
     const now = Date.now(), quietFor = now - (t.last || t.at);
     let done = false;
     if (t.failed || (!t.said && now - t.at > 30000)) { t.p.note = "noanswer"; done = true; }
-    else if (t.said) done = (!ctx || ctx.currentTime >= cursor + 0.25) && !t.chunks.length && (t.complete ? quietFor > 700 : quietFor > 3000);
+    else if (t.said) done = (!ctx || ctx.currentTime >= cursor + 0.05) && !t.chunks.length && (t.complete ? quietFor > 250 : quietFor > 2500);
     if (done) { t.finished = true; if (t.p.turn === t) t.p.turn = null; current = null; seats(); next(); }
   }
 
@@ -344,7 +344,7 @@
       }
       return;
     }
-    if (Date.now() - lastHeard < (lastFinal ? 900 : 1800)) return;
+    if (Date.now() - lastHeard < (lastFinal ? 550 : 1300)) return;
     if (interim && interimAt >= 0) base = Math.max(base, interimAt + 1);
     finals = []; interim = ""; interimAt = -1;
     hostSays(said);
@@ -428,7 +428,7 @@
     tick = setInterval(() => {
       settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 120 ? "late" : "";
       if (s >= LIMIT - 5) finishAll(W().timeup);
-    }, 200);
+    }, 100);
     labels(); mic();
     call([team[0]], lang === "es" ? "Da la bienvenida a Kalombo en una frase corta y pregúntale en qué quiere trabajar hoy." : "Welcome Kalombo in one short sentence, and ask what he wants to work on today.");
   }
@@ -447,7 +447,7 @@
   $("talk").onclick = toggleMic;
   function setNick(on) {
     nick = on; labels();
-    if (live) team.forEach(p => send(p, { type: "contextual_update", text: on ? "Update: Nick (Nicolas Catapano, the PT manager) just joined the meeting. nick_present is now yes. Give Kalombo updates and decisions, and give Nick calls to action for the team." : "Update: Nick has left the meeting. nick_present is now no. Speak only to Kalombo." }));
+    if (live) team.forEach(p => send(p, { type: "contextual_update", text: on ? "nick_present: yes" : "nick_present: no" }));
     if (live) { const e = { who: host, text: on ? "Nick joined the meeting." : "Nick left the meeting.", c: "#888", heard: true }; write(e); }
   }
   ["nick", "nick0"].forEach(id => { const b = $(id); if (b) b.onclick = () => setNick(!nick); });
