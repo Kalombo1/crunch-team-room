@@ -139,3 +139,12 @@ button { cursor: pointer; }
 #room.duo #seats { grid-template-columns: repeat(2, minmax(0, 200px)); }
 #faces figure.picked img { outline: 4px solid #fff; outline-offset: 3px; }
 #duo[aria-pressed="true"] { background: var(--orange); color: #111; text-shadow: none; }
+
+/* one-on-one: the agent sits in a chair, low on the left, so the window stays in view (Maya and Marco first) */
+#room.seat #stage { grid-template-columns: minmax(190px, 330px) 1fr; align-items: end; }
+#room.solo #screen.seated { max-width: none; width: 100%; aspect-ratio: auto; border: 0; border-radius: 0; background: transparent; box-shadow: none; overflow: visible; animation: none; }
+#screen.seated img { height: auto; max-height: 64vh; object-fit: contain; transform-origin: 50% 100%; filter: drop-shadow(0 0 calc(4px + var(--lvl, 0) * 26px) var(--c, var(--orange))) drop-shadow(0 12px 14px rgba(0,0,0,.55)); transition: transform .45s ease, filter .08s linear; }
+#screen.seated.think img { animation: thinkfig 1.3s ease-in-out infinite; }
+@keyframes thinkfig { 0%, 100% { filter: drop-shadow(0 0 4px var(--c, var(--orange))) drop-shadow(0 12px 14px rgba(0,0,0,.55)); } 50% { filter: drop-shadow(0 0 20px var(--c, var(--orange))) drop-shadow(0 12px 14px rgba(0,0,0,.55)); } }
+#screen.seated #tag { display: none; }
+@media (max-width: 720px) { #room.seat #stage { grid-template-columns: 1fr; } #screen.seated img { max-height: 42vh; margin: 0 auto; } }
