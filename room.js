@@ -390,7 +390,7 @@
   let micStream = null;
   async function start(only) {
     if (live || $("go").disabled) return;
-    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) g.src = "img/office.jpg?v=1"; labels(); }
+    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) g.src = "img/office.jpg?v=2"; labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     try { outBus = ctx.createGain(); outBus.connect(ctx.destination); outA = ctx.createAnalyser(); outA.fftSize = 1024; outBus.connect(outA); } catch (e) { outBus = null; }
