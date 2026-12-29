@@ -447,7 +447,7 @@
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     ["nick", "nick0"].forEach(id => { const b = $(id); if (b) { b.textContent = nick ? W().nickin : W().nickout; b.setAttribute("aria-pressed", String(nick)); } });
     $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : lang === "es" ? "Sala del equipo" : "Team room";
-    $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush; $("meet").textContent = W().meet; const fs = !!document.fullscreenElement; $("full").textContent = fs ? W().unfull : W().full; $("full").setAttribute("aria-pressed", String(fs));
+    $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush; $("meet").textContent = W().meet; const fs = !!document.fullscreenElement; ["full", "full0"].forEach(id => { const b = $(id); if (b) { b.textContent = fs ? W().unfull : W().full; b.setAttribute("aria-pressed", String(fs)); } });
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
     if (!live && !over) { $("why").textContent = valid ? W().ready(team.map(p => p.n).join(", ")) : W().closed; $("go").textContent = W().start; }
@@ -489,7 +489,8 @@
   $("go").hidden = false; $("go").onclick = () => start();
   $("talk").onclick = toggleMic;
   // Full screen only changes the view: the mic and every agent's line keep running.
-  $("full").onclick = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch (e) {} };
+  const toggleFull = () => { try { if (document.fullscreenElement) document.exitFullscreen(); else document.documentElement.requestFullscreen({ navigationUI: "hide" }); } catch (e) {} };
+  ["full", "full0"].forEach(id => { const b = $(id); if (b) b.onclick = toggleFull; });
   if (document.addEventListener) document.addEventListener("fullscreenchange", labels);
   $("meet").onclick = startMeet;
   $("hush").onclick = () => { if (live && (current || ahead || audible())) bargeIn(); };
