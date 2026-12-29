@@ -17,17 +17,17 @@
     { k: "elena", n: "Elena", en: "Corporate Wellness / Outreach", es: "Bienestar corporativo",            c: "#c9a227", alias: ["elena", "helena", "elaina"] },
     { k: "luna",  n: "Luna",  en: "Content and Member Stories",    es: "Contenido e historias de miembros", c: "#ff7a59", alias: ["luna", "loona"] },
   ];
-  const FACE = k => ["kick", "rosa", "marco", "sofia"].includes(k) ? "img/" + k + ".jpg" : "img/empty.svg";
+  const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=2" : "img/empty.svg";
 
   const WORDS = {
     en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Tap Talk, speak, and tap it again when you finish.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Talk", done: "Done talking", wait: "One moment", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", floor: "The floor is yours.", missed: "I didn't catch that. Tap Talk and try again, or type it.",
-          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
+          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Toca Hablar, habla, y tócalo otra vez al terminar.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Hablar", done: "Terminé", wait: "Un momento", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", floor: "Tienes la palabra.", missed: "No te entendí. Toca Hablar y prueba otra vez, o escríbelo.",
-          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
+          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
   const W = () => WORDS[lang];
@@ -212,13 +212,13 @@
       const b = el("button", null, (current && current.p === p ? "on" : "") + (!there ? " soon" : live && !p.ws ? " gone" : ""));
       b.style.setProperty("--c", p.c);
       const pic = el("img"); pic.src = FACE(p.k); pic.alt = "";
-      const status = !there ? W().soon : live && !p.ws ? W().left : current && current.p === p ? (current.said ? W().speaking : W().thinking) : p.note ? W()[p.note] : p[lang];
+      const status = !there ? p[lang] + " · " + W().soon : live && !p.ws ? W().left : current && current.p === p ? (current.said ? W().speaking : W().thinking) : p.note ? W()[p.note] : p[lang];
       b.append(pic, el("span", p.n), el("small", status));
       b.disabled = !there || (live && !p.ws);
       b.onclick = () => { if (!live || talking || closing) return; clearFloor(); call([p], host + " turned to you."); };
       return b;
     }));
-    $("faces").replaceChildren(...[...team, ...empty].map(p => { const f = el("figure", null, team.includes(p) ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", team.includes(p) ? p[lang] : W().soon)); return f; }));
+    $("faces").replaceChildren(...[...team, ...empty].map(p => { const f = el("figure", null, team.includes(p) ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", team.includes(p) ? p[lang] : p[lang] + " · " + W().soon)); return f; }));
   }
   function write(x) {
     if (!log.includes(x)) log.push(x);
