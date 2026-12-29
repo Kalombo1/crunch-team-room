@@ -78,3 +78,6 @@ button { cursor: pointer; }
   #brand > img { height: 40px; }
   #brand .eyebrow { display: none; }
 }
+#faces figure[role="button"] { cursor: pointer; transition: transform .15s; }
+#faces figure[role="button"]:hover, #faces figure[role="button"]:focus-visible { transform: translateY(-3px); outline: none; }
+#faces figure[role="button"]:focus-visible img { outline: 3px solid #fff; outline-offset: 2px; }

@@ -23,11 +23,11 @@
   const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=4" : "img/empty.svg";
 
   const WORDS = {
-    en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
+    en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
           thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
-    es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
+    es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
           thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
@@ -58,7 +58,8 @@
   const valid = pack && Array.isArray(pack.team) && pack.team.length && pack.team.every(p => p && OK.test(p.url) && SEATS.some(s => s.k === p.k));
 
   const host = "Kalombo", LIMIT = (pack && pack.limit) || 600;
-  const team = valid ? SEATS.filter(s => pack.team.some(p => p.k === s.k)).map(s => ({ ...s, url: pack.team.find(p => p.k === s.k).url, seen: 0, turn: null, floorId: 0, ws: null, rate: 16000 })) : [];
+  let solo = null; // set when Kalombo taps one face for a private one-on-one
+  let team = valid ? SEATS.filter(s => pack.team.some(p => p.k === s.k)).map(s => ({ ...s, url: pack.team.find(p => p.k === s.k).url, seen: 0, turn: null, floorId: 0, ws: null, rate: 16000 })) : [];
   const empty = SEATS.filter(s => !team.some(p => p.k === s.k));
   const log = [];
   let queue = [], current = null, ahead = null, t0 = 0, tick = 0, ctx = null, over = false, live = false;
@@ -104,6 +105,10 @@
 
   /* ---------- whose turn it is ---------- */
   function about() {
+    if (solo) return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ". " +
+      "This is a private one-on-one meeting in " + host + "'s office at Crunch Pembroke Pines. Only you and " + host + ", the assistant general manager, are here; no teammates are in this meeting. " + host + " makes every final call. " +
+      "The team's goal is to drive personal training revenue. Speak to " + host + " directly, in two to four short spoken sentences. " + host + " can cut in at any time, and his word comes first. " +
+      "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
     return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ". " +
       "This is a team huddle for Crunch Pembroke Pines in the team room. " + host + ", the assistant general manager, runs it and makes every final call. " +
       "The team's goal is to drive personal training revenue. Speak to " + host + " directly, in two to four short spoken sentences. " +
@@ -117,7 +122,7 @@
     const news = log.slice(p.seen).filter(x => x.who !== p.n).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n");
     const first = !p.met; p.met = true; p.seen = log.length;
     const parts = ["Team meeting."];
-    if (first) { const j = JOB[p.k] || {}; parts.push(host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ") + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
+    if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
     if (news) parts.push("Said since you last spoke:\n" + news);
     if (p.unheard) parts.push(host + " spoke up before anyone heard your last answer. Say it again only if it still matters.");
     p.unheard = false;
@@ -290,7 +295,9 @@
       b.onclick = () => { if (!live) return; roundOn = false; clearFloor(); hops = 0; call([p], host + " turned to you."); };
       return b;
     }));
-    $("faces").replaceChildren(...[...team, ...empty].map(p => { const f = el("figure", null, team.includes(p) ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", team.includes(p) ? p[lang] : p[lang] + " · " + W().soon)); return f; }));
+    $("faces").replaceChildren(...[...team, ...empty].map(p => { const here = team.includes(p); const f = el("figure", null, here ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", here ? p[lang] : p[lang] + " · " + W().soon));
+      if (here && valid && !live && !over) { f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", (lang === "es" ? "Reunión a solas con " : "One-on-one with ") + p.n); f.onclick = () => start(p); f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(p); } }; }
+      return f; }));
   }
   function write(x) {
     if (!log.includes(x)) log.push(x);
@@ -308,7 +315,7 @@
   function labels() {
     document.documentElement.lang = lang;
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
-    $("title").textContent = lang === "es" ? "Sala del equipo" : "Team room";
+    $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : lang === "es" ? "Sala del equipo" : "Team room";
     $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next;
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
@@ -317,7 +324,9 @@
     seats();
   }
 
-  async function start() {
+  async function start(only) {
+    if (live || $("go").disabled) return;
+    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) g.src = "img/office.jpg?v=1"; labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     if (SR) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } }); s.getTracks().forEach(t => t.stop()); } catch (e) { if (e && e.name === "NotAllowedError") blocked = true; } }
@@ -342,7 +351,7 @@
   document.querySelectorAll("#lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem("crunch-room-lang", lang); stopListening(); labels(); });
   labels(); face(null);
   if (!valid) return;
-  $("go").hidden = false; $("go").onclick = start;
+  $("go").hidden = false; $("go").onclick = () => start();
   $("talk").onclick = toggleMic; $("end").onclick = () => finishAll(W().allleft);
   // Hear from everyone: each one, in turn, says her job title, her job and how she helps the trainers reach the goal. No hand-offs during the round.
   function intro(p) {
