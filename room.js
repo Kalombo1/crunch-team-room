@@ -9,9 +9,9 @@
 
   // The seven seats, in the order the link lists them. The last three stay empty until those agents are built.
   const SEATS = [
-    { k: "kick",  n: "Kick",  en: "Welcome",                       es: "Bienvenida",                       c: "#ed7424", alias: ["kick", "kik", "quick"] },
-    { k: "rosa",  n: "Rosa",  en: "Retention",                     es: "Retención",                        c: "#e2536b", alias: ["rosa", "rose", "rosie"] },
-    { k: "marco", n: "Marco", en: "Trainer Support",               es: "Apoyo a entrenadores",             c: "#f2b134", alias: ["marco", "marcos", "mark"] },
+    { k: "kick",  n: "Kick",  en: "NMU Welcome",                   es: "Bienvenida NMU",                       c: "#ed7424", alias: ["kick", "kik", "quick"] },
+    { k: "rosa",  n: "Rosa",  en: "PT Retention Manager",          es: "Gerente de retención de PT",                        c: "#e2536b", alias: ["rosa", "rose", "rosie"] },
+    { k: "marco", n: "Marco", en: "PT Support",                    es: "Apoyo de PT",             c: "#f2b134", alias: ["marco", "marcos", "mark"] },
     { k: "sofia", n: "Sofía", en: "PT Desk Manager",               es: "Gerente del escritorio de PT",     c: "#d9415a", alias: ["sofia", "sophia", "sofie"] },
     { k: "maya",  n: "Maya",  en: "PT Sales Training",             es: "Entrenamiento de ventas de PT",    c: "#f08a4b", alias: ["maya", "maia", "mia"] },
     { k: "elena", n: "Elena", en: "Corporate Wellness / Outreach", es: "Bienestar corporativo",            c: "#c9a227", alias: ["elena", "helena", "elaina"] },

@@ -8,9 +8,9 @@ Kept separate from the Kalombo club rooms. Nothing from kalombo.club is used her
 
 | Seat | Agent | Job description |
 | --- | --- | --- |
-| 1 | Kick | Welcome |
-| 2 | Rosa | Retention |
-| 3 | Marco | Trainer Support |
+| 1 | Kick | NMU Welcome |
+| 2 | Rosa | PT Retention Manager |
+| 3 | Marco | PT Support |
 | 4 | Sofía | PT Desk Manager |
 | 5 | Maya | PT Sales Training (coming soon) |
 | 6 | Elena | Corporate Wellness / Outreach (coming soon) |
