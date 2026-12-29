@@ -118,14 +118,17 @@
   }
 
   /* ---------- whose turn it is ---------- */
+  // How a good meeting sounds: short answers, one voice at a time, nobody answering for someone else.
+  const TALK = "Speak to " + host + " directly, the way a sharp teammate talks in a meeting: about 20 seconds, one to three short spoken sentences, under 50 words, unless he says go deeper or asks for detail or a list. Answer exactly what he asked, lead with the answer, give your strongest recommendation first, and stop. Say your name and job title only the first time you speak in a meeting; after that never open with your name or title. Don't repeat what you or a teammate already said. If you don't have something, say so in one sentence and say how you will get it. If he says hold, stop. ";
+  const TURNS = "Only the person " + host + " is talking to answers. Everyone else waits their turn: if you have something to add, the room raises your hand and you follow up right after, when called on. Never cut in and never answer a question meant for someone else. If what he asked belongs to a teammate's lane, say so in one short sentence and ask that teammate by name. Sofía moderates group meetings: when " + host + " asks the whole team, she keeps it to one voice at a time. ";
   function about() {
     if (solo) return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ". " +
       "This is a private one-on-one meeting in " + host + "'s office at Crunch Pembroke Pines. Only you and " + host + ", the assistant general manager, are here; no teammates are in this meeting. " + host + " makes every final call. " +
-      "The team's goal is to drive personal training revenue. Speak to " + host + " directly, in two to four short spoken sentences. " + host + " can cut in at any time, and his word comes first. " +
+      "The team's goal is to drive personal training revenue. " + TALK + host + " can cut in at any time, and his word comes first. " +
       "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
     return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ". " +
       "This is a team huddle for Crunch Pembroke Pines in the team room. " + host + ", the assistant general manager, runs it and makes every final call. " +
-      "The team's goal is to drive personal training revenue. Speak to " + host + " directly, in two to four short spoken sentences. " +
+      "The team's goal is to drive personal training revenue. " + TALK + TURNS +
       "Sofía, the PT Desk Manager, is the team leader of the Hive. " +
       "Everyone in the room hears everything that is said. You may ask one teammate a question by name, for example \"Rosa, what do you see?\", and they will answer you. Do it only when it helps " + host + ", and answer a teammate who asks you something. " + host + " can cut in at any time, and his word comes first. " +
       "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
@@ -144,13 +147,15 @@
     const parts = ["Team meeting.", tongue()];
     if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : office ? host + (team.length >= 3 ? " is meeting in the small conference room overlooking the HIIT zone with just three of the team: you, " : " is meeting in his office with just two of the team: you and ") + team.filter(x => x !== p).map(x => x.n + " (" + x.en + ")").join(", ") + ". Nobody else is here" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
     if (news) parts.push("Said since you last spoke:\n" + news);
+    parts.push(first ? "This is your first time speaking in this meeting: give your name and job title in a few words, then the answer." : "You already introduced yourself. Don't say your name or job title. Start straight with the answer.");
+    const deep = Date.now() < deepUntil; parts.push(deep ? host + " asked for more depth: you may take up to a minute." : "Keep it to about 20 seconds.");
     if (p.unheard) parts.push(host + " spoke up before anyone heard your last answer. Say it again only if it still matters.");
     p.unheard = false;
     parts.push(nickLine());
     parts.push(timeLine());
     parts.push(tongue());
     parts.push((why ? why + " " : "") + "It's your turn.");
-    const t = { p, why, chunks: [], text: "", at: Date.now(), last: 0, minEvent: p.lastEvent || 0 }; p.turn = t;
+    const t = { p, why, chunks: [], text: "", at: Date.now(), last: 0, minEvent: p.lastEvent || 0, deep, played: 0, asked: lastHostAt }; p.turn = t;
     if (!send(p, { type: "user_message", text: parts.join("\n\n") })) t.failed = true;
     return t;
   }
@@ -195,13 +200,13 @@
     stopTurn(ahead, true); current = ahead = null; queue = []; hush();
   }
   // When an agent asks a teammate a question by name, that teammate answers next. A few hops per thing Kalombo says, so it can't loop.
-  let hops = 0; const HOPS = 4;
+  let hops = 0; const HOPS = 2;
   function handoff(t) {
     if (t.handed || hops >= HOPS) return;
     const asked = t.text.split(/(?<=[.!?¿¡])\s+/).filter(x => /\?/.test(x)).map(x => " " + plain(x).replace(/[^a-z0-9 ]/g, " ") + " ").join(" ");
     const to = team.find(p => p !== t.p && p.ws && asked.includes(" " + plain(p.n) + " "));
     if (!to) return;
-    t.handed = true; hops++;
+    t.handed = true; hops++; flight("hand-off", { from: t.p.n, to: to.n });
     queue = queue.filter(q => q.p !== to);
     if (ahead && ahead.p !== to) { queue.unshift({ p: ahead.p, why: ahead.why }); stopTurn(ahead, true); ahead = null; }
     if (!ahead) queue.unshift({ p: to, why: t.p.n + " just asked you a question. Answer " + t.p.n + " directly." });
@@ -213,24 +218,48 @@
     for (const p of team) for (const a of p.alias) {
       const A = " " + a + " ";
       if (new RegExp(" (for|to|answer|answer that|answer this|asking|ask|talking to|question for|meant for|para|a ti|contesta|responde) " + a + " ").test(s)) return p;
-      if (new RegExp(" " + a + " (answer|you answer|go ahead|what do you|can you|could you|do you|contesta|responde) ").test(s) && s.indexOf(A) < 12) return p;
+      if (new RegExp(" " + a + " (answer|you answer|go ahead|what do you|can you|could you|do you|contesta|responde) ").test(s) && s.indexOf(A) < 12 && team.filter(q => q.alias.some(b => s.includes(" " + b + " "))).length === 1) return p; // "Rosa and Maya, what do you think" is for both
     }
     return null;
   }
+  let pickHow = "", oneWhy = "", deepUntil = 0, lastHostAt = 0, follows = 0, hands = [];
+  const DEEP = / (go deeper|deeper|more detail|in detail|tell me more|walk me through|explain|break it down|step by step|full list|mas detalle|en detalle|profundiza|explica|explicame) /;
+  const ALL = / (everyone|everybody|all of you|each of you|the team|you all|y all|you guys|both of you|you two|you both|all three|all of us|todos|todas|todo el equipo|cada uno|cada una|ustedes|las dos|los dos|ambas|ambos) /;
+  // Nobody named: one person answers, like a real meeting. The one he is answering (her last line was a question to him),
+  // else the teammate whose lane it is, else whoever spoke last, else Sofía as team leader.
+  function chooseOne(text) {
+    const here = team.filter(p => p.ws); if (here.length <= 1) return here.length ? here : team;
+    const s = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
+    const last = lastDone && lastDone.p && lastDone.p.ws && Date.now() - (lastDone.last || lastDone.at || 0) < 90000 ? lastDone : null;
+    const lane = here.filter(p => LANE[p.k] && LANE[p.k].test(s));
+    const short = words(text).length <= 6 || REPLY.test(words(text).join(" "));
+    if (last && /\?\s*["”]?\s*$/.test(last.text || "") && (short || !lane.length)) { pickHow = "answering her question"; return [last.p]; }
+    if (lane.length) { pickHow = "lane owner"; return [last && lane.includes(last.p) ? last.p : lane[0]]; }
+    if (last) { pickHow = "last speaker"; return [last.p]; }
+    pickHow = "team leader"; return [here.find(p => p.k === "sofia") || here[0]];
+  }
   function pick(text) {
     const s = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
-    if (/ (everyone|everybody|all of you|each of you|the team|you all|y all|todos|todas|todo el equipo|cada uno|ustedes) /.test(s)) return team;
-    const to = addressee(text); if (to) return [to];
+    const greet = /^ (good morning|good afternoon|good evening|morning|hi|hello|hey|buenos dias|buenas tardes|buenas noches|buenas|hola)( (everyone|everybody|team|guys|all|y all|you all|todos|equipo|chicas|chicos))? (how are you|how is everyone|how are we|como estan)?\s*$/.test(s.replace(/ +/g, " "));
+    if (greet) { pickHow = "greeting"; return [team.find(p => p.ws && p.k === "sofia") || (lastDone && lastDone.p) || team[0]]; } // a hello gets one hello back, not seven
+    if (ALL.test(s)) { pickHow = "everyone"; return team; }
+    const to = addressee(text); if (to) { pickHow = "named (for)"; return [to]; }
     const hit = team.filter(p => p.alias.some(a => s.includes(" " + a + " ")));
-    return hit.length ? hit : team;
+    if (hit.length) { pickHow = "named"; return hit; }
+    pickHow = "nobody named: " + oneWhy; return chooseOne(text);
   }
   function hostSays(text) {
     text = fixName(text);
-    if (herWords(text) && echo(text)) return;
+    if (herWords(text) && echo(text)) { flight("echo", { text: text.slice(0, 50) }); return; }
     { const w = words(text), out = new Set(heardOut.flatMap(t => words(t.text || ""))); if (w.length && w.length <= 3 && Date.now() - lastAud < 4000 && w.every(x => out.has(x))) return; }
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
+    { // "mm hm", "uh huh", a lone "yeah" or "okay": listening sounds, from him or anyone in the room. They answer her only when she just asked him something.
+      const w = words(text), asked = lastDone && /\?\s*["”]?\s*$/.test(lastDone.text || "") && Date.now() - (lastDone.last || lastDone.at || 0) < 20000 && !current;
+      if (w.length && w.length <= 2 && w.every(x => FILL.has(x)) && !(asked && !w.every(x => HUM.has(x)))) { flight("listening sound", { text }); return; }
+    }
     const fromNick = !!meet && meet.phase !== "intro";
-    write({ who: fromNick ? "Nick" : host, text, heard: true });
+    write({ who: fromNick ? "Nick" : host, text, heard: true }); lastHostAt = Date.now(); follows = 0; hands = [];
+    if (DEEP.test(" " + plain(text) + " ")) deepUntil = Date.now() + 60000;
     fxText(fromNick ? "Nick" : host, text);
     const pl = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
     const toEs = / (in spanish|en espanol|hablen en espanol|habla en espanol|spanish please|speak spanish) /.test(pl) || (lang === "en" && (pl.match(/ (que|por|para|como|esta|hola|todos|ustedes|equipo|gracias|ahora|quiero|nuestro|bienvenidos) /g) || []).length >= 2);
@@ -255,14 +284,14 @@
         return;
       }
     }
-    const everyone = / (everyone|everybody|all of you|todos|todas|ustedes) /.test(pl);
+    const everyone = ALL.test(pl);
     if (c && c.p && c.p.ws && !named.length && !everyone) {
       const why = host + " cut in while you were speaking. Answer what he just said, directly." + (c.round ? " Then finish your own introduction briefly, in the language he is using now, without starting over. " + (c.why || intro(c.p)) : "");
       call([c.p], why);
       if (c.round && c.rest.length) { roundOn = true; hops = HOPS; queue.push(...c.rest.filter(q => q.p.ws)); next(); }
       return;
     }
-    const who = pick(text);
+    const who = pick(text); flight("asked", { text: text.slice(0, 80), to: who.map(p => p.n).join(", "), how: pickHow });
     if (c && c.round && c.p && c.p.ws && who.length === 1 && who[0] === c.p) call(who, host + " cut in while you were speaking. Answer what he just said, directly. Then finish your own introduction briefly, without starting over. " + (c.why || intro(c.p)));
     else call(who);
     if (c && c.round) { const left = [...(c.p && !who.includes(c.p) ? [{ p: c.p, why: "You were cut off a moment ago. Finish your introduction briefly, without starting over. " + (c.why || intro(c.p)) }] : []), ...c.rest].filter(q => q.p.ws && !who.includes(q.p)); if (left.length) { roundOn = true; hops = HOPS; queue.push(...left); next(); } }
@@ -276,6 +305,10 @@
     const t = current; if (!t || !ctx) return;
     while (t.chunks.length) {
       const c = t.chunks.shift(); if (!c.length) continue;
+      if (t.capped) continue;
+      if (t.played > (t.deep ? 75 : solo ? 60 : 30) && !roundOn && !meet) { t.capped = true; t.chunks = []; flight("time limit", { who: t.p.n, secs: Math.round(t.played) }); if (t.entry) t.entry.capped = true; continue; } // past her talk time: she ends where she is and the floor goes back to him
+      t.played += c.length / (t.p.rate || 16000);
+      if (!t.firstAt) { t.firstAt = Date.now(); flight("spoke", { who: t.p.n, wait: t.asked ? ((t.firstAt - t.asked) / 1000).toFixed(1) : "" }); }
       const b = ctx.createBuffer(1, c.length, t.p.rate), d = b.getChannelData(0); for (let i = 0; i < c.length; i++) d[i] = c[i] / 32768;
       const s = ctx.createBufferSource(); s.buffer = b; s.connect(outBus || ctx.destination);
       cursor = Math.max(cursor, ctx.currentTime + 0.06); s.start(cursor); cursor += b.duration; playing.push(s);
@@ -292,7 +325,71 @@
     let done = false;
     if (t.failed || (!t.said && now - t.at > 30000)) { t.p.note = "noanswer"; done = true; }
     else if (t.said) done = (!ctx || ctx.currentTime >= cursor + 0.05) && !t.chunks.length && (t.complete ? quietFor > 250 : quietFor > 2500);
-    if (done) { lastDone = t; t.finished = true; if (t.p.turn === t) t.p.turn = null; current = null; seats(); next(); }
+    if (done) { lastDone = t; t.finished = true; if (t.p.turn === t) t.p.turn = null; current = null; if (t.said) { flight("done", { who: t.p.n, secs: Math.round(t.played || 0), capped: !!t.capped }); raise(t); } seats(); next(); }
+  }
+
+  /* ---------- waiting your turn ---------- */
+  // A teammate whose lane just came up raises her hand instead of cutting in. When the answer is over and he stays quiet
+  // for a moment, the floor goes to her for a short follow-up, one per thing he says. Saying anything takes the floor back.
+  function raise(t) {
+    if (solo || roundOn || meet || !t.p) return;
+    const said = " " + plain(t.text || "").replace(/[^a-z0-9 ]/g, " ") + " ";
+    team.forEach(p => {
+      if (p === t.p || !p.ws || hands.some(h => h.p === p) || queue.some(q => q.p === p) || (ahead && ahead.p === p)) return;
+      if (LANE[p.k] && LANE[p.k].test(said)) { hands.push({ p, after: t.p.n, at: Date.now() }); fx.hands[p.k] = Date.now(); flight("hand up", { who: p.n, after: t.p.n }); }
+    });
+  }
+  function followUp() {
+    if (!live || solo || current || ahead || queue.length || roundOn || meet || paused || !hands.length || follows >= 1) return;
+    if (Date.now() - lastHeard < 2500 || interim || finals.length || audible() || !lastDone || Date.now() - (lastDone.last || lastDone.at) < 2500) return;
+    hands = hands.filter(h => h.p.ws && Date.now() - h.at < 20000); const h = hands.shift(); if (!h) return;
+    follows++; fx.hands[h.p.k] = Date.now();
+    write({ who: "Room", text: (lang === "es" ? h.p.n + " tiene algo que añadir." : h.p.n + " has something to add."), side: true });
+    flight("follow-up", { who: h.p.n, after: h.after });
+    call([h.p], "You waited your turn: " + h.after + " just answered, and your lane came up. Follow up on it in one or two short sentences with something new from your lane, and stop. If you have nothing new, say only that you have nothing to add.");
+  }
+
+  /* ---------- flight recorder ---------- */
+  // Every moment that shows how the meeting flowed: who was asked and why, how long the wait was before she spoke,
+  // how long she talked, who cut in, what was dropped as speaker echo. It goes out with "Copy", for the nightly review.
+  const fl = [];
+  function flight(kind, d) { if (!t0 && kind !== "check") return; fl.push(Object.assign({ at: t0 ? Math.round((Date.now() - t0) / 100) / 10 : 0, kind }, d || {})); if (fl.length > 600) fl.shift(); }
+  function flightNotes() {
+    if (!fl.length) return "";
+    const waits = fl.filter(x => x.kind === "spoke" && x.wait !== "").map(x => +x.wait), talks = fl.filter(x => x.kind === "done").map(x => x.secs);
+    const avg1 = a => a.length ? (a.reduce((x, y) => x + y, 0) / a.length).toFixed(1) : "-";
+    const count = k => fl.filter(x => x.kind === k).length;
+    const sum = ["Room log (for the nightly review):",
+      "turns " + talks.length + ", average wait before an answer " + avg1(waits) + " s (longest " + (waits.length ? Math.max(...waits).toFixed(1) : "-") + " s), average talk " + avg1(talks) + " s (longest " + (talks.length ? Math.max(...talks) : "-") + " s)",
+      "cut-ins " + count("cut in") + ", time limits " + count("time limit") + ", follow-ups " + count("follow-up") + ", hands up " + count("hand up") + ", echo dropped " + count("echo") + ", hand-offs " + count("hand-off") + ", turns stacked " + count("stacked")];
+    const line = x => x.at.toFixed(1) + "s " + x.kind + " " + Object.entries(x).filter(([k]) => k !== "at" && k !== "kind").map(([k, v]) => k + "=" + v).join(" ");
+    return "\n\n" + sum.join("\n") + "\n" + fl.map(line).join("\n");
+  }
+  // Pre-flight: a short, quiet tone through the speakers while the room listens, to see how much comes back,
+  // plus the mic and how many voices answered. Said in one line before the meeting starts. Costs nothing.
+  async function preflight() {
+    const ready = team.filter(p => p.ws && p.ws.readyState === 1).length;
+    let echoLvl = "unknown";
+    if (ctx && micA && outBus) {
+      try {
+        const before = []; for (let i = 0; i < 6; i++) { before.push(rms(micA)); await new Promise(r => setTimeout(r, 40)); }
+        const o = ctx.createOscillator(), g = ctx.createGain(); o.frequency.value = 880; g.gain.value = 0.0001; o.connect(g); g.connect(outBus);
+        o.start(); g.gain.exponentialRampToValueAtTime(0.06, ctx.currentTime + 0.05);
+        const during = []; for (let i = 0; i < 8; i++) { await new Promise(r => setTimeout(r, 40)); during.push(rms(micA)); }
+        g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + 0.05); setTimeout(() => { try { o.stop(); } catch (e) {} }, 120);
+        const b = avg(before) || 1e-4, d = avg(during.slice(2)), r = d / b;
+        echoLvl = r > 4 ? "high" : r > 1.8 ? "medium" : "low";
+        if (echoLvl === "high") touchy = Math.max(touchy, 1.3); // a loud room speaker: be slower to call her echo a person
+      } catch (e) {}
+    }
+    const mic0 = blocked ? (lang === "es" ? "micrófono bloqueado" : "mic blocked") : micA ? (lang === "es" ? "micrófono listo" : "mic ready") : (lang === "es" ? "sin micrófono" : "no mic");
+    const ec = { high: lang === "es" ? "eco de la bocina alto, filtro de eco activo" : "speaker echo high, echo guard on", medium: lang === "es" ? "eco de la bocina medio, filtro de eco activo" : "speaker echo medium, echo guard on", low: lang === "es" ? "eco bajo" : "speaker echo low", unknown: lang === "es" ? "eco sin medir" : "echo not measured" }[echoLvl];
+    const v = (lang === "es" ? ready + " de " + team.length + " voces listas" : ready + " of " + team.length + " voices ready");
+    const line = (lang === "es" ? "Revisión del salón: " : "Room check: ") + [mic0, v, ec].join(", ") + ".";
+    flight("check", { mic: micA ? (blocked ? "blocked" : "ok") : "none", voices: ready + "/" + team.length, echo: echoLvl });
+    write({ who: "Room", text: line, side: true, heard: true });
+    $("why").textContent = line;
+    return line;
   }
 
   /* ---------- the microphone ---------- */
@@ -306,7 +403,7 @@
   // Small words both people use all the time ("I", "you", "the") say nothing about who spoke, so only the content words are compared.
   const STOPW = new Set("a an the i you he she we they it me my your our his her their them us is are was were be been am do does did to of in on at for with and or but so if that this these those what when where how why who can could would should will just yeah ok okay um uh like not no yes have has had there here then than about from as by up out get got go going know think want really very all some any one two maybe well right let lets im youre its thats dont el la los las un una y o que de en es por para con lo se no si yo tu mi su".split(" "));
   const cw = x => words(x).filter(w => w.length > 1 && !STOPW.has(w));
-  const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|un momento|perdon)\b/;
+  const CUT = /\b(stop|wait|hold|hold on|hold up|hang on|pause|excuse me|espera|esperen|un momento|perdon|para|paren|alto)\b/;
   function echo(text) {
     const w = cw(text); if (!w.length) return audible(); // only small words: his if she is quiet
     const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
@@ -319,8 +416,14 @@
       if (w.length < 3) return true; // too short to tell over a voice
       return hit / w.length >= 0.35; // speech recognition garbles the speakers, so a third of her words is enough to call it her
     }
-    return hit / w.length >= 0.6;
+    // She has stopped: a short answer to her own question shares her words ("yes, start with those"), so it stays his
+    // unless he said back a stretch of her exact words.
+    const said = words(text).join(" ");
+    if (REPLY.test(said) && !heardOut.some(t => words(t.text || "").join(" ").includes(said))) return false;
+    return hit >= Math.min(2, w.length) && hit / w.length >= 0.6 && (w.length > 1 || heardOut.some(t => words(t.text || "").join(" ").includes(said)));
   }
+  const HUM = new Set("mm mmm hm hmm mhm mm-hm uh um ah oh huh eh er erm".split(" ")), FILL = new Set([...HUM, "yeah", "yea", "yep", "ok", "okay", "right", "sure", "cool", "nice", "wow", "si", "aja", "ya", "claro", "ajá"]);
+  const REPLY = /^(yes|yeah|yep|yup|no|nope|nah|sure|ok|okay|go ahead|do it|please|si|claro|dale|correct|right|exactly|perfect|great|got it|sounds good|let s|lets|start|stop|hold)\b/;
   // A stop word counts only if she didn't just say it (or a word like it: "holding" comes back as "hold on").
   function cutWord(text) {
     const out = new Set([...heardOut, current].filter(Boolean).flatMap(t => words(t.text || ""))); const stems = new Set([...out].map(x => x.slice(0, 4)));
@@ -366,7 +469,7 @@
     if (!who && !audible()) return;
     const mine = current && current.p === who ? current.why : ahead && ahead.p === who ? ahead.why : queue.length && queue[0].p === who ? queue[0].why : null;
     const rest = roundOn ? [...(ahead && ahead.p !== who ? [{ p: ahead.p, why: ahead.why }] : []), ...queue.map(q => ({ p: q.p, why: q.why }))].filter(q => q.p !== who) : [];
-    cutIn = { at: Date.now(), p: who, round: roundOn, rest, why: mine };
+    cutIn = { at: Date.now(), p: who, round: roundOn, rest, why: mine }; flight("cut in", { over: who ? who.n : "speaker", secs: current && current.played ? Math.round(current.played) : "" }); hands = [];
     roundOn = false; clearFloor(); finals = finals.filter(f => !herWords(f)); if (interim && herWords(interim)) { interim = ""; interimAt = -1; } // keep what he already said
     face(null); $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = W().listening;
   }
@@ -468,7 +571,7 @@
       return;
     }
     if (audible() && nearEnd() && !cutIn) return; // she is finishing her last sentence: his words go in right after
-    if (Date.now() - lastHeard < (lastFinal ? 400 : 700)) return; // answer fast; if he was only pausing, his next words take this back (see retract)
+    if (Date.now() - lastHeard < (lastFinal ? 300 : 650)) return; // answer fast; if he was only pausing, his next words take this back (see retract)
     if (interim && interimAt >= 0) base = Math.max(base, interimAt + 1);
     finals = []; interim = ""; interimAt = -1;
     const before = current, n0 = log.length;
@@ -565,7 +668,7 @@
     agree: /\b(exactly|yes|yeah|yep|i agree|agreed|that'?s right|absolutely|great point|good point|for sure|definitely|sounds good|let'?s do it|sign me up|i'?m in|count me in|deal|i'?ll do it|exacto|de acuerdo|claro)\b/,
     energy: /!|\b(amazing|awesome|love it|excited|let'?s go|incredible|fantastic)\b/
   };
-  const LANE = { kick: /\b(new members?|nmu|joins?|assign\w*)\b/, rosa: /\b(retention|renew\w*|cancel\w*|freez\w*|at risk|win ?back)\b/, marco: /\b(program\w*|nutrition|meal plans?|jerome|workouts?)\b/, sofia: /\b(invoices?|past dues?|collected|payroll|revenue|contracts?)\b/, maya: /\b(kickoffs?|sales|role ?play|closing|scorecard|hiring|consultations?)\b/, elena: /\b(corporate|outreach|clinics?|companies|dealerships?|employers?)\b/, luna: /\b(content|stories|story|social media|posts?|spotlights?)\b/ };
+  const LANE = { kick: /\b(new members?|nmu|joins?|assign\w*|nuevos? (miembros?|socios?)|inscrip\w*)\b/, rosa: /\b(retention|renew\w*|cancel\w*|freez\w*|at risk|win ?back|retencion|renov\w*|congel\w*|en riesgo)\b/, marco: /\b(program\w*|nutrition|meal plans?|jerome|workouts?|nutricion|rutinas?|entrenamientos?)\b/, sofia: /\b(invoices?|past dues?|collected|payroll|revenue|contracts?|facturas?|morosos?|pagos? vencidos?|cobr\w*|nomina|ingresos|contratos?)\b/, maya: /\b(kickoffs?|sales|role ?play|closing|scorecard|hiring|consultations?|ventas?|cierres?|consultas?)\b/, elena: /\b(corporate|outreach|clinics?|companies|dealerships?|employers?|empresas?|corporativ\w*|clinicas?|concesionarios?)\b/, luna: /\b(content|stories|story|social media|posts?|spotlights?|contenido|historias?|redes sociales|publicaciones?)\b/ };
   const seatOf = k => document.querySelector('#seats button[data-k="' + k + '"]');
   const imgOf = k => { const si = sitting() && sitImg(k); if (si) return si; const b = seatOf(k); return b && b.querySelector("img"); };
   function listeners(who) { // the portraits that react to what someone just said
@@ -636,7 +739,7 @@
     });
   }
   raf(fxFrame);
-  const notes = () => log.filter(x => x.heard).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n\n") + (fx.cues.length ? "\n\nReactions in the room:\n" + fx.cues.map(c => Math.floor(c.at / 60) + ":" + String(c.at % 60).padStart(2, "0") + " " + c.kind + " (" + c.who + ": " + c.why + ")").join("\n") : "");
+  const notes = () => log.filter(x => x.heard).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "") + (x.capped ? " (wrapped at the time limit)" : "")).join("\n\n") + (fx.cues.length ? "\n\nReactions in the room:\n" + fx.cues.map(c => Math.floor(c.at / 60) + ":" + String(c.at % 60).padStart(2, "0") + " " + c.kind + " (" + c.who + ": " + c.why + ")").join("\n") : "") + flightNotes();
 
   function labels() {
     document.documentElement.lang = lang;
@@ -669,12 +772,12 @@
     live = true; over = false; t0 = Date.now(); room.classList.remove("idle"); room.classList.add("live");
     $("door").hidden = true; $("table").hidden = false; $("clock").hidden = false;
     tick = setInterval(() => {
-      settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 60 ? "late" : "";
+      settle(); ear(); followUp(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 60 ? "late" : "";
       if (!warned && s >= LIMIT - 60) { warned = true; write({ who: "Room", text: W().onemin, side: true }); team.forEach(p => { try { if (p.ws && p.ws.readyState === 1) p.ws.send(JSON.stringify({ type: "contextual_update", text: "minutes_left: 1. The meeting ends in about a minute: wrap up now." })); } catch (e) {} }); }
       if (s >= LIMIT - 5) finishAll(W().timeup);
     }, 100);
-    labels(); mic();
-    call([team[0]], lang === "es" ? "Da la bienvenida a Kalombo en una frase corta y pregúntale en qué quiere trabajar hoy." : "Welcome Kalombo in one short sentence, and ask what he wants to work on today.");
+    labels(); await preflight(); mic();
+    call([team.find(p => p.k === "sofia" && !solo && team.length > 3) || team[0]], lang === "es" ? "Da la bienvenida a Kalombo en una frase corta y pregúntale en qué quiere trabajar hoy." : "Welcome Kalombo in one short sentence, and ask what he wants to work on today.");
   }
   function finishAll(msg) {
     if (over) return; over = true; live = false; clearInterval(tick); clearFloor(); team.forEach(p => { if (p.ws) p.ws.close(1000); });
