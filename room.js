@@ -25,11 +25,11 @@
   const WORDS = {
     en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
-          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
+          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
           thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
-          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
+          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
           thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
@@ -177,6 +177,7 @@
     return hit.length ? hit : team;
   }
   function hostSays(text) {
+    if (herWords(text) && echo(text)) return;
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
     write({ who: host, text, heard: true });
     const pl = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
@@ -255,7 +256,14 @@
     const who = current ? current.p : null;
     if (who && fresh.some(x => (who.alias || []).includes(x))) return true;
     if (/\b(spanish|espanol|english|ingles)\b/.test(fresh.join(" "))) return true;
-    return touchy < 2 && w.length >= 4 && fresh.length / w.length >= 0.85;
+    return w.length >= 3 && fresh.length / w.length >= 0.6;
+  }
+  // After a cut-in her voice can still trail into the mic: a line that is mostly her recent words is hers, not his.
+  function herWords(text) {
+    const w = words(text); if (w.length < 3) return false;
+    const out = new Set(heardOut.flatMap(t => words(t.text || ""))); if (!out.size) return false;
+    const stems = new Set([...out].map(x => x.slice(0, 4)));
+    return w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length / w.length >= 0.7;
   }
   // Leading words that are hers (her echo before she went quiet) come off the front of what he said.
   function stripEcho(text) {
@@ -307,13 +315,13 @@
         // Her own voice comes back through the mic. Throw it away, unless he clearly says stop or wait.
         let heard = "";
         for (let i = Math.max(base, e.resultIndex); i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = i + 1; }
-        if (CUT.test(plain(heard)) || (e.results[n - 1].isFinal && overHer(heard))) bargeIn();
+        if (CUT.test(plain(heard)) || overHer(heard)) bargeIn();
         return;
       }
       let saw = false; interim = ""; interimAt = -1;
       for (let i = Math.max(base, e.resultIndex); i < n; i++) {
         let tr = e.results[i][0].transcript.trim(); if (cutIn) tr = stripEcho(tr);
-        const isEcho = !cutIn && echo(tr);
+        const isEcho = cutIn ? herWords(tr) : echo(tr);
         if (e.results[i].isFinal) { base = i + 1; if (tr && !isEcho) { finals.push(tr); saw = true; lastFinal = true; } }
         else if (tr && !isEcho) { interim = tr; interimAt = i; saw = true; lastFinal = false; }
       }
@@ -336,7 +344,7 @@
     if (!said) {
       // A cut-in with no words after it (a cough, a door): she picks up where she stopped.
       if (cutIn && Date.now() - cutIn.at > 5000 && Date.now() - lastHeard > 4000) {
-        const c = cutIn; cutIn = null; touchy = Math.min(4, touchy * 1.6); // nobody spoke after all: that was her echo, so be harder to trigger
+        const c = cutIn; cutIn = null; touchy = Math.min(2, touchy * 1.3); // nobody spoke after all: that was her echo, so be harder to trigger
         if (c.p && c.p.ws) {
           if (c.round) { roundOn = true; hops = HOPS; queue = [c.p, ...c.rest].filter(p => p.ws).map(p => ({ p, why: p === c.p ? "You were cut off by a noise in the room. Start your introduction again. " + intro(p) : intro(p) })); next(); }
           else call([c.p], "You were cut off by a noise in the room, and " + host + " said nothing. Finish your thought briefly.");
@@ -404,7 +412,7 @@
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     ["nick", "nick0"].forEach(id => { const b = $(id); if (b) { b.textContent = nick ? W().nickin : W().nickout; b.setAttribute("aria-pressed", String(nick)); } });
     $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : lang === "es" ? "Sala del equipo" : "Team room";
-    $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next;
+    $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush;
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
     if (!live && !over) { $("why").textContent = valid ? W().ready(team.map(p => p.n).join(", ")) : W().closed; $("go").textContent = W().start; }
@@ -445,6 +453,7 @@
   if (!valid) return;
   $("go").hidden = false; $("go").onclick = () => start();
   $("talk").onclick = toggleMic;
+  $("hush").onclick = () => { if (live && (current || ahead || audible())) bargeIn(); };
   function setNick(on) {
     nick = on; labels();
     if (live) team.forEach(p => send(p, { type: "contextual_update", text: on ? "nick_present: yes" : "nick_present: no" }));
