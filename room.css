@@ -148,3 +148,10 @@ button { cursor: pointer; }
 @keyframes thinkfig { 0%, 100% { filter: drop-shadow(0 0 4px var(--c, var(--orange))) drop-shadow(0 12px 14px rgba(0,0,0,.55)); } 50% { filter: drop-shadow(0 0 20px var(--c, var(--orange))) drop-shadow(0 12px 14px rgba(0,0,0,.55)); } }
 #screen.seated #tag { display: none; }
 @media (max-width: 720px) { #room.seat #stage { grid-template-columns: 1fr; } #screen.seated img { height: 42vh; margin: 0 auto; } }
+
+/* office one-on-one: the agent sits where the left visitor chair was; the desk hides the feet */
+#sitter { position: absolute; left: 0; top: 0; width: 100%; overflow: hidden; pointer-events: none; }
+#sitter img { position: absolute; transform-origin: 50% 100%; transition: transform .45s ease, filter .08s linear; filter: drop-shadow(0 0 calc(3px + var(--lvl, 0) * 24px) var(--c, var(--orange))) drop-shadow(0 10px 12px rgba(0,0,0,.45)); }
+#sitter.think img { animation: thinkfig 1.3s ease-in-out infinite; }
+#room.sit #screen { visibility: hidden; }
+#room.sit #stage { grid-template-columns: minmax(200px, 30%) 1fr; }
