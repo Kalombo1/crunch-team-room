@@ -6,6 +6,9 @@
   const el = (tag, text, cls) => { const e = document.createElement(tag); if (text != null) e.textContent = text; if (cls) e.className = cls; return e; };
   const OK = /^wss:\/\/([a-z0-9-]+\.)*elevenlabs\.io\//;
   const plain = s => (s || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  // Speech recognition often hears his name as "Colombo"; it is always him.
+  const HOSTNAME = /\b(colombo|columbo|colombia|kolombo|calombo|kalomba|colomba|columbus|kalumbo|colum bo)\b/gi;
+  const fixName = s => (s || "").replace(HOSTNAME, "Kalombo");
 
   // The seven seats, in the order the link lists them. The last three stay empty until those agents are built.
   const SEATS = [
@@ -204,13 +207,25 @@
     if (!ahead) queue.unshift({ p: to, why: t.p.n + " just asked you a question. Answer " + t.p.n + " directly." });
   }
   function call(people, why) { queue = people.filter(p => p.ws).map(p => ({ p, why })); next(); }
+  // When he says who a question is for ("that was for Rosa", "answer that, Rosa", "Rosa, you answer"), only she answers.
+  function addressee(text) {
+    const s = " " + plain(text).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ") + " ";
+    for (const p of team) for (const a of p.alias) {
+      const A = " " + a + " ";
+      if (new RegExp(" (for|to|answer|answer that|answer this|asking|ask|talking to|question for|meant for|para|a ti|contesta|responde) " + a + " ").test(s)) return p;
+      if (new RegExp(" " + a + " (answer|you answer|go ahead|what do you|can you|could you|do you|contesta|responde) ").test(s) && s.indexOf(A) < 12) return p;
+    }
+    return null;
+  }
   function pick(text) {
     const s = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
     if (/ (everyone|everybody|all of you|each of you|the team|you all|y all|todos|todas|todo el equipo|cada uno|ustedes) /.test(s)) return team;
+    const to = addressee(text); if (to) return [to];
     const hit = team.filter(p => p.alias.some(a => s.includes(" " + a + " ")));
     return hit.length ? hit : team;
   }
   function hostSays(text) {
+    text = fixName(text);
     if (herWords(text) && echo(text)) return;
     { const w = words(text), out = new Set(heardOut.flatMap(t => words(t.text || ""))); if (w.length && w.length <= 3 && Date.now() - lastAud < 4000 && w.every(x => out.has(x))) return; }
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
@@ -221,7 +236,7 @@
     const toEs = / (in spanish|en espanol|hablen en espanol|habla en espanol|spanish please|speak spanish) /.test(pl) || (lang === "en" && (pl.match(/ (que|por|para|como|esta|hola|todos|ustedes|equipo|gracias|ahora|quiero|nuestro|bienvenidos) /g) || []).length >= 2);
     const toEn = / (in english|en ingles|english please|speak english|hablen en ingles) /.test(pl);
     if (toEn && lang !== "en") setLang("en"); else if (toEs && lang !== "es") setLang("es");
-    const named = team.filter(p => p.alias.some(a => (" " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ").includes(" " + a + " ")));
+    const to1 = addressee(text), named = to1 ? [to1] : team.filter(p => p.alias.some(a => (" " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ").includes(" " + a + " ")));
     const c = cutIn && Date.now() - cutIn.at < 20000 ? cutIn : null; cutIn = null;
     if (ROUND.test(plain(text)) && named.length !== 1) { if (/ (nick|nicholas|nicolas) /.test(pl)) startMeet(); else startRound(); return; }
     const keepRound = roundOn && !c ? [...(current && !current.said ? [{ p: current.p, why: current.why }] : []), ...(ahead ? [{ p: ahead.p, why: ahead.why }] : []), ...queue.map(q => ({ p: q.p, why: q.why }))] : [];
@@ -287,7 +302,7 @@
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
   let lastIdx = 0, cutIn = null;
   let muted = false, blocked = false, rec = null, base = 0, finals = [], interim = "", interimAt = -1, lastHeard = 0, lastFinal = false, restartAt = 0, fails = 0;
-  const words = x => plain(x).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(Boolean);
+  const words = x => plain(fixName(x)).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(Boolean);
   // Small words both people use all the time ("I", "you", "the") say nothing about who spoke, so only the content words are compared.
   const STOPW = new Set("a an the i you he she we they it me my your our his her their them us is are was were be been am do does did to of in on at for with and or but so if that this these those what when where how why who can could would should will just yeah ok okay um uh like not no yes have has had there here then than about from as by up out get got go going know think want really very all some any one two maybe well right let lets im youre its thats dont el la los las un una y o que de en es por para con lo se no si yo tu mi su".split(" "));
   const cw = x => words(x).filter(w => w.length > 1 && !STOPW.has(w));
@@ -331,10 +346,18 @@
     return w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length / w.length >= 0.7;
   }
   // Leading words that are hers (her echo before she went quiet) come off the front of what he said.
-  function stripEcho(text) {
-    const out = new Set(heardOut.flatMap(t => words(t.text || ""))); const w = text.split(/\s+/);
-    let i = 0; while (i < w.length && out.has(words(w[i])[0] || "")) i++;
-    return w.slice(i).join(" ");
+  function stripEcho(text, need) {
+    const out = new Set([...heardOut, current, ahead].filter(Boolean).flatMap(t => words(t.text || ""))); if (!out.size) return text;
+    const stems = new Set([...out].map(x => x.slice(0, 4)));
+    const w = fixName(text).split(/\s+/).filter(Boolean);
+    let score = 0, best = 0, cut = 0, hits = 0, bestHits = 0;
+    for (let i = 0; i < w.length; i++) {
+      const t = words(w[i])[0] || ""; if (!t) continue;
+      const mine = out.has(t) || (t.length > 3 && stems.has(t.slice(0, 4)));
+      if (mine) { score += STOPW.has(t) ? 0.5 : 1; if (!STOPW.has(t)) hits++; } else score -= STOPW.has(t) ? 0.5 : 2;
+      if (score > best) { best = score; cut = i + 1; bestHits = hits; }
+    }
+    return bestHits >= (need || 1) && cut ? w.slice(cut).join(" ") : w.join(" ");
   }
   // Kalombo speaks over an agent: she stops at once, and his next words go to her.
   function bargeIn() {
@@ -380,7 +403,7 @@
       if (audible() && !cutIn) {
         // Her own voice comes back through the mic. Throw it away, unless he clearly says stop or wait.
         let heard = "";
-        for (let i = e.resultIndex; i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = Math.max(base, i + 1); } // every changed line, so his words are seen even when her echo lands after them
+        for (let i = e.resultIndex; i < n; i++) { const tr = stripEcho(e.results[i][0].transcript.trim(), 2); if (tr && !echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = Math.max(base, i + 1); } // every changed line, so his words are seen even when her echo lands after them
         const fin = e.results[n - 1].isFinal, hw = heard.trim();
         const stopIt = cutWord(heard) || overHer(heard);
         if (stopIt && nearEnd()) { // she is on her last words: don't cut her question off, keep what he said for right after
@@ -397,7 +420,7 @@
       }
       let saw = false; interim = ""; interimAt = -1;
       for (let i = Math.max(base, e.resultIndex); i < n; i++) {
-        let tr = e.results[i][0].transcript.trim(); if (cutIn) tr = stripEcho(tr);
+        let tr = e.results[i][0].transcript.trim(); if (cutIn) tr = stripEcho(tr); else if (Date.now() - lastAud < 10000) tr = stripEcho(tr, 3); // her last words can still be in the mic's buffer
         const isEcho = cutIn ? herWords(tr) : echo(tr);
         if (e.results[i].isFinal) { base = i + 1; if (tr && !isEcho) { finals.push(tr); saw = true; lastFinal = true; } }
         else if (tr && !isEcho) { interim = tr; interimAt = i; saw = true; lastFinal = false; }
