@@ -6,7 +6,7 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://api.elevenlabs.io wss://*.elevenlabs.io; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/crunch-pt-logo.png">
-<link rel="stylesheet" href="room.css?v=9">
+<link rel="stylesheet" href="room.css?v=10">
 </head><body>
 <div id="gym" aria-hidden="true"><img src="img/gym.jpg?v=6" alt=""></div>
 <main id="room" class="idle">
@@ -20,6 +20,7 @@
   <section id="door">
     <div id="faces"></div>
     <p id="why">This room opens from a private link.</p>
+    <button id="nick0" class="nick" aria-pressed="false">Nick is not in the meeting</button>
     <button id="go" class="hot" hidden>Start the meeting</button>
   </section>
 
@@ -31,6 +32,7 @@
     <div id="seats" role="group" aria-label="Your team"></div>
     <div id="bar">
       <button id="talk" class="hot" aria-pressed="false">Talk</button>
+      <button id="nick" class="nick" aria-pressed="false">Nick is not in the meeting</button>
       <button id="round">Hear from everyone</button>
       <button id="skip">Next</button>
       <form id="form"><label for="line">Or type</label><input id="line" autocomplete="off"><button id="sendb">Send</button></form>
@@ -44,5 +46,5 @@
     <ol id="log"></ol>
   </aside>
 </main>
-<script src="room.js?v=24"></script>
+<script src="room.js?v=25"></script>
 </body></html>
