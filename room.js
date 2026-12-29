@@ -27,11 +27,11 @@
     en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nick", meetdone: "The interview with Nick is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
-          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", duo: "Two-on-one", duoon: "Two-on-one: tap two faces", duopick: n => "Now tap a second person to join " + n + ".", with2: (a, b) => "Meeting with " + a + " and " + b, onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
+          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", duo: "Two-on-one", duoon: "Two-on-one: tap two faces", duopick: n => "Now tap a second person to join " + n + ".", with2: (a, b) => "Meeting with " + a + " and " + b, with3: (a, b, c) => "Conference room with " + a + ", " + b + " and " + c, trio: "Three-on-one", trioon: "Three-on-one: tap three faces", pickmore: (names, n) => "Now tap " + (n === 1 ? "one more person" : "two more people") + " to join " + names + ".", onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Las voces necesitan el enlace completo de la sala, el que termina en #room= y un código largo. Abre ese enlace una vez en esta computadora, y después esta dirección sencilla también abrirá la sala completa.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nick", meetdone: "La entrevista con Nick terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
-          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", duo: "Dos a uno", duoon: "Dos a uno: toca dos caras", duopick: n => "Ahora toca a otra persona para unirse a " + n + ".", with2: (a, b) => "Reunión con " + a + " y " + b, onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
+          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", duo: "Dos a uno", duoon: "Dos a uno: toca dos caras", duopick: n => "Ahora toca a otra persona para unirse a " + n + ".", with2: (a, b) => "Reunión con " + a + " y " + b, with3: (a, b, c) => "Sala de juntas con " + a + ", " + b + " y " + c, trio: "Tres a uno", trioon: "Tres a uno: toca tres caras", pickmore: (names, n) => "Ahora toca " + (n === 1 ? "a una persona más" : "a dos personas más") + " para unirse a " + names + ".", onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
   const W = () => WORDS[lang];
@@ -67,6 +67,7 @@
   let nick = false; // Nick (Nicolas Catapano, PT manager) sitting in, set by the button
   let solo = null; // set when Kalombo taps one face for a private one-on-one
   let duo = false, duoFirst = null, office = false; // two-on-one in his office: he taps two faces
+  let grp = 0, picks = []; // 2 = two-on-one in his office, 3 = three-on-one in the conference room
   let team = valid ? SEATS.filter(s => pack.team.some(p => p.k === s.k)).map(s => ({ ...s, url: pack.team.find(p => p.k === s.k).url, seen: 0, turn: null, floorId: 0, ws: null, rate: 16000 })) : [];
   const empty = SEATS.filter(s => !team.some(p => p.k === s.k));
   const log = [];
@@ -138,7 +139,7 @@
     const news = log.slice(p.seen).filter(x => x.who !== p.n && !x.side).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n");
     const first = !p.met; p.met = true; p.seen = log.length;
     const parts = ["Team meeting.", tongue()];
-    if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : office ? host + " is meeting in his office with just two of the team: you and " + team.filter(x => x !== p).map(x => x.n + " (" + x.en + ")").join(", ") + ". Nobody else is here" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
+    if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : office ? host + (team.length >= 3 ? " is meeting in the small conference room overlooking the HIIT zone with just three of the team: you, " : " is meeting in his office with just two of the team: you and ") + team.filter(x => x !== p).map(x => x.n + " (" + x.en + ")").join(", ") + ". Nobody else is here" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
     if (news) parts.push("Said since you last spoke:\n" + news);
     if (p.unheard) parts.push(host + " spoke up before anyone heard your last answer. Say it again only if it still matters.");
     p.unheard = false;
@@ -465,30 +466,41 @@
   /* ---------- what is on the screen ---------- */
   // Once the meeting is live, a face stays on screen the whole time: the one-on-one agent, or whoever spoke last. Never the logo.
   let lastFace = null;
-  // In the office the seated agent takes the place of the left visitor chair (removed from the office picture), and the desk hides the feet.
-  const SPOT = { cx: 445, top: 246, h: 480, desk: 558, w: 1280, ht: 720 }; // office.jpg pixels
-  const sitting = () => { const s = document.getElementById("sitter"); return !!(s && !s.hidden); };
+  // Office rooms: each seated agent takes a visitor chair's place (those chairs are painted out of the picture), and the desk hides the feet.
+  // Pixel spots are in the 1280x720 room pictures. "r" uses the mirrored photo so the agent turns toward Kalombo.
+  const ROOMS = {
+    one: { bg: "img/office.jpg?v=5", desk: 558, spots: [{ cx: 445, top: 246, h: 480 }] },
+    two: { bg: "img/office-duo.jpg?v=1", desk: 558, spots: [{ cx: 445, top: 246, h: 480 }, { cx: 885, top: 246, h: 480, r: true }] },
+    three: { bg: "img/conference.jpg?v=1", desk: 560, spots: [{ cx: 330, top: 238, h: 450 }, { cx: 640, top: 226, h: 450 }, { cx: 950, top: 238, h: 450, r: true }] }
+  };
+  const roomOf = () => !office ? null : team.length >= 3 ? ROOMS.three : team.length === 2 ? ROOMS.two : ROOMS.one;
+  const seatedSrc = (p, r) => p && SEATED[p.k] ? (r ? SEATED[p.k].replace(".png", "-r.png") : SEATED[p.k]) : null;
+  const sitting = () => { const s = document.getElementById("sitter"); return !!(s && !s.hidden && s.children.length); };
+  const sitImg = k => { const s = document.getElementById("sitter"); return s ? s.querySelector('img[data-k="' + k + '"]') : null; };
   function placeSit() {
-    const box = document.getElementById("sitter"), im = document.getElementById("sitimg"); if (!box || box.hidden || !im.naturalWidth) return;
-    const vw = innerWidth, vh = innerHeight, k = Math.max(vw / SPOT.w, vh / SPOT.ht), ox = (vw - SPOT.w * k) / 2;
-    const hh = SPOT.h * k, ww = im.naturalWidth * hh / im.naturalHeight;
-    box.style.height = Math.round(SPOT.desk * k) + "px";
-    im.style.height = hh + "px"; im.style.width = ww + "px"; im.style.top = SPOT.top * k + "px"; im.style.left = (ox + SPOT.cx * k - ww / 2) + "px";
+    const box = document.getElementById("sitter"), R = roomOf(); if (!box || box.hidden || !R) return;
+    const vw = innerWidth, vh = innerHeight, k = Math.max(vw / 1280, vh / 720), ox = (vw - 1280 * k) / 2, oy = (vh - 720 * k) / 2;
+    box.style.top = oy + "px"; box.style.height = Math.round(R.desk * k) + "px";
+    [...box.children].forEach((im, i) => { const sp = R.spots[i]; if (!sp || !im.naturalWidth) return; const hh = sp.h * k, ww = im.naturalWidth * hh / im.naturalHeight; im.style.height = hh + "px"; im.style.width = ww + "px"; im.style.top = sp.top * k + "px"; im.style.left = (ox + sp.cx * k - ww / 2) + "px"; });
   }
-  function sit(src) {
-    const box = document.getElementById("sitter"), im = document.getElementById("sitimg"); if (!box || !im) return;
-    const on = !!src && innerWidth >= 720;
+  function sit() {
+    const box = document.getElementById("sitter"); if (!box) return;
+    const R = roomOf(), list = R ? team.slice(0, R.spots.length).map((p, i) => ({ p, src: seatedSrc(p, R.spots[i].r) })) : [];
+    const on = !!R && list.length > 0 && list.every(x => x.src) && innerWidth >= 720;
     box.hidden = !on; $("room").classList.toggle("sit", on);
-    if (on) { if (im.getAttribute("src") !== src) { im.onload = placeSit; im.src = src; } placeSit(); }
+    if (!on) return;
+    const want = list.map(x => x.p.k).join(",");
+    if (box.dataset.who !== want) { box.dataset.who = want; box.replaceChildren(...list.map(x => { const im = document.createElement("img"); im.alt = ""; im.dataset.k = x.p.k; im.style.setProperty("--c", x.p.c); im.onload = placeSit; im.src = x.src; return im; })); }
+    placeSit();
   }
   addEventListener("resize", placeSit);
   function face(p) {
     if (p) lastFace = p; else if (live) p = solo || lastFace || team[0] || null;
-    const seat = solo && p && p === solo && SEATED[p.k];
+    const seat = solo && p && p === solo && SEATED[p.k] && innerWidth < 720 ? SEATED[p.k] : null;
     $("face").src = seat || (p ? FACE(p.k) : "img/crunch-pt-logo.png"); $("face").alt = p ? p.n : "Crunch";
     $("screen").style.setProperty("--c", p ? p.c : "#ed7424"); $("screen").className = p ? (seat ? "seated" : "") : "logo";
     $("room").classList.toggle("seat", !!seat);
-    sit(seat);
+    sit();
     $("tag").textContent = p ? p.n : "";
   }
   function seats() {
@@ -505,7 +517,7 @@
       return b;
     }));
     $("faces").replaceChildren(...[...team, ...empty].map(p => { const here = team.includes(p); const f = el("figure", null, here ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", here ? p[lang] : p[lang] + " · " + W().soon));
-      if (here && valid && !live && !over) { f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", (lang === "es" ? "Reunión a solas con " : "One-on-one with ") + p.n); const pick = () => { if (!duo) return start(p); if (!duoFirst || duoFirst === p) { duoFirst = p; seats(); $("why").textContent = W().duopick(p.n); return; } start([duoFirst, p]); }; f.onclick = pick; f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }; if (duo && duoFirst === p) f.classList.add("picked"); }
+      if (here && valid && !live && !over) { f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", (lang === "es" ? "Reunión a solas con " : "One-on-one with ") + p.n); const pick = () => { if (!grp) return start(p); picks = picks.includes(p) ? picks.filter(x => x !== p) : [...picks, p]; if (picks.length >= grp) return start(picks.slice(0, grp)); seats(); $("why").textContent = picks.length ? W().pickmore(picks.map(x => x.n).join(" and "), grp - picks.length) : (grp === 3 ? W().trioon : W().duoon); }; f.onclick = pick; f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }; if (grp && picks.includes(p)) f.classList.add("picked"); }
       return f; }));
   }
   function write(x) {
@@ -532,10 +544,10 @@
   };
   const LANE = { kick: /\b(new members?|nmu|joins?|assign\w*)\b/, rosa: /\b(retention|renew\w*|cancel\w*|freez\w*|at risk|win ?back)\b/, marco: /\b(program\w*|nutrition|meal plans?|jerome|workouts?)\b/, sofia: /\b(invoices?|past dues?|collected|payroll|revenue|contracts?)\b/, maya: /\b(kickoffs?|sales|role ?play|closing|scorecard|hiring|consultations?)\b/, elena: /\b(corporate|outreach|clinics?|companies|dealerships?|employers?)\b/, luna: /\b(content|stories|story|social media|posts?|spotlights?)\b/ };
   const seatOf = k => document.querySelector('#seats button[data-k="' + k + '"]');
-  const imgOf = k => { const b = seatOf(k); return b && b.querySelector("img"); };
+  const imgOf = k => { const si = sitting() && sitImg(k); if (si) return si; const b = seatOf(k); return b && b.querySelector("img"); };
   function listeners(who) { // the portraits that react to what someone just said
     const out = [];
-    if (solo) { if (who !== solo.n) out.push(sitting() ? $("sitimg") : $("face")); return out; }
+    if (solo) { if (who !== solo.n) out.push(sitting() ? sitImg(solo.k) : $("face")); return out; }
     team.forEach(p => { if (p.n !== who && p.ws && !(current && current.p === p)) { const i = imgOf(p.k); if (i) out.push(i); } });
     return out;
   }
@@ -583,12 +595,12 @@
     const sc = $("screen"); sc.style.setProperty("--lvl", talking ? fx.lvl.toFixed(3) : "0"); sc.classList.toggle("think", !!thinking); sc.classList.toggle("talk", !!talking);
     const lean = now - fx.lean < 3200, look = now - fx.look < 2600, hostTalking = now - fx.hostAt < 900;
     const fimg = $("face"); if (fimg) fimg.style.transform = (lean ? "scale(1.06) translateY(-4px)" : look && solo ? "scale(1.03)" : "");
-    if (sitting()) { const si = $("sitimg"), sb = $("sitter"); sb.style.setProperty("--lvl", talking ? fx.lvl.toFixed(3) : "0"); sb.style.setProperty("--c", (solo && solo.c) || "#ed7424"); sb.classList.toggle("think", !!thinking); si.style.transform = lean ? "scale(1.04) translateY(-3px)" : look ? "scale(1.02)" : ""; }
+    if (sitting()) [...$("sitter").children].forEach(si => { const me = current && current.p && current.p.k === si.dataset.k; si.style.setProperty("--lvl", me && talking ? fx.lvl.toFixed(3) : "0"); si.classList.toggle("think", !!(me && thinking)); si.classList.toggle("talk", !!(me && talking)); const tf = me && lean ? "scale(1.04) translateY(-3px)" : look ? "scale(1.02)" : ""; if (si.style.transform !== tf) si.style.transform = tf; });
     if (hostTalking && now - fx.nodAt > 2600 + Math.random() * 1800) { fx.nodAt = now; const ls = listeners(host); if (ls.length) move(ls[Math.floor(Math.random() * ls.length)], "nod"); }
     if (solo) return;
     const order = team.map(p => p.k), spk = current ? order.indexOf(current.p.k) : -1;
     team.forEach((p, i) => {
-      const b = seatOf(p.k); if (!b) return; const img = b.querySelector("img");
+      const b = seatOf(p.k); if (!b) return; const img = b.querySelector("img"); if (sitting()) { const si = sitImg(p.k), me0 = current && current.p === p; b.style.setProperty("--lvl", me0 && talking ? fx.lvl.toFixed(3) : "0"); b.classList.toggle("talk", !!(me0 && talking)); b.classList.toggle("think", !!(me0 && thinking)); if (si) si.classList.toggle("hand", !me0 && p.ws && now - (fx.hands[p.k] || 0) < 8000); return; }
       const me = current && current.p === p;
       b.style.setProperty("--lvl", me && talking ? fx.lvl.toFixed(3) : "0");
       b.classList.toggle("think", !!(me && thinking)); b.classList.toggle("talk", !!(me && talking));
@@ -608,8 +620,9 @@
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     ["nick", "nick0"].forEach(id => { const b = $(id); if (b) { b.textContent = nick ? W().nickin : W().nickout; b.setAttribute("aria-pressed", String(nick)); } });
     { const g = $("mins"); if (g && g.querySelector) { g.setAttribute("aria-label", W().len); g.querySelector("span").textContent = W().len; g.querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.m === mins); b.setAttribute("aria-pressed", String(+b.dataset.m === mins)); }); } }
-    $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : office && team.length === 2 ? W().with2(team[0].n, team[1].n) : lang === "es" ? "Sala del equipo" : "Team room";
-    { const d = $("duo"); if (d && d.setAttribute) { d.textContent = duo ? W().duoon : W().duo; d.setAttribute("aria-pressed", String(duo)); } }
+    $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : office && team.length === 3 ? W().with3(team[0].n, team[1].n, team[2].n) : office && team.length === 2 ? W().with2(team[0].n, team[1].n) : lang === "es" ? "Sala del equipo" : "Team room";
+    { const d = $("duo"); if (d && d.setAttribute) { d.textContent = grp === 2 ? W().duoon : W().duo; d.setAttribute("aria-pressed", String(grp === 2)); } }
+    { const t = $("trio"); if (t && t.setAttribute) { t.textContent = grp === 3 ? W().trioon : W().trio; t.setAttribute("aria-pressed", String(grp === 3)); } }
     $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush; const hb = $("phones"); if (hb) { hb.textContent = phones ? W().hp : W().spk; hb.setAttribute("aria-pressed", String(phones)); } $("meet").textContent = W().meet; const fs = !!document.fullscreenElement; ["full", "full0"].forEach(id => { const b = $(id); if (b) { b.textContent = fs ? W().unfull : W().full; b.setAttribute("aria-pressed", String(fs)); } });
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
@@ -622,7 +635,7 @@
   async function start(only) {
     if (live || $("go").disabled) return;
     if (Array.isArray(only)) { team = only; office = true; } else if (only && only.k) { solo = only; team = [only]; office = true; }
-    if (office) { const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=4"; g.classList.add("office"); } $("room").classList.add("solo"); if (!solo) $("room").classList.add("duo"); labels(); }
+    if (office) { const g = document.querySelector("#gym img"); if (g) { g.src = roomOf().bg; g.classList.add("office"); } $("room").classList.add("solo"); if (!solo) $("room").classList.add("duo"); if (team.length >= 3) $("room").classList.add("trio"); labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     try { outBus = ctx.createGain(); outBus.connect(ctx.destination); outA = ctx.createAnalyser(); outA.fftSize = 1024; outBus.connect(outA); } catch (e) { outBus = null; }
@@ -666,7 +679,8 @@
     if (live) { const e = { who: "Room", text: on ? "Nick joined the meeting." : "Nick left the meeting.", c: "#888", heard: true }; write(e); }
   }
   ["nick", "nick0"].forEach(id => { const b = $(id); if (b) b.onclick = () => setNick(!nick); });
-  { const d = $("duo"); if (d) d.onclick = () => { if (live) return; duo = !duo; duoFirst = null; labels(); seats(); $("why").textContent = valid ? W().ready(team.map(p => p.n).join(", ")) : W().closed; }; }
+  const setGrp = n => { if (live) return; grp = grp === n ? 0 : n; duo = grp === 2; picks = []; labels(); seats(); $("why").textContent = !valid ? W().closed : grp === 3 ? W().trioon : grp === 2 ? W().duoon : W().ready(team.map(p => p.n).join(", ")); };
+  { const d = $("duo"); if (d) d.onclick = () => setGrp(2); const t = $("trio"); if (t) t.onclick = () => setGrp(3); }
   { const g = $("mins"); if (g && g.querySelectorAll) g.querySelectorAll("button").forEach(b => b.onclick = () => { if (live) return; mins = +b.dataset.m; LIMIT = mins * 60; try { localStorage.setItem("crunch-room-mins", String(mins)); } catch (e) {} labels(); }); }
   $("screen").onclick = () => { if (live && (current || audible())) bargeIn(); };
   addEventListener("keydown", e => { if (e.code === "Space" && live && document.activeElement === document.body && (current || audible())) { e.preventDefault(); bargeIn(); } }); $("end").onclick = () => finishAll(W().allleft);
@@ -689,7 +703,10 @@
     fx.demo = true; live = true; t0 = Date.now(); $("door").hidden = true; $("table").hidden = false; document.getElementById("room").className = "live";
     team.forEach(p => { p.ws = { readyState: 3, send() {}, close() {} }; });
     const sm = location.search.match(/[?&]solo=(\w+)/), solo1 = !!sm;
-    if (solo1) { solo = team.find(x => x.k === sm[1]) || team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=4"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
+    const gm = location.search.match(/[?&](?:duo|trio)=([\w,]+)/);
+    if (solo1) { solo = team.find(x => x.k === sm[1]) || team.find(x => x.k === "maya") || team[0]; team = [solo]; office = true; }
+    else if (gm) { const ks = gm[1].split(","); const pick = ks.map(k => team.find(x => x.k === k)).filter(Boolean); if (pick.length >= 2) { team = pick; office = true; } }
+    if (office) { const g = document.querySelector("#gym img"); if (g) { g.src = roomOf().bg; g.classList.add("office"); } const rm = document.getElementById("room"); rm.classList.add("solo"); if (!solo) rm.classList.add("duo"); if (team.length >= 3) rm.classList.add("trio"); labels(); }
     const sp = team.find(x => x.k === "maya") || team[0];
     current = { p: sp, said: true, text: "", chunks: [] }; seats(); show(current);
     const lines = [[host, "I'd like to lose 15 pounds"], [host, "Exactly, sign me up!"], [host, "No, I can't afford that right now"], [host, "My knee hurts, it's been a struggle"], [host, "haha that's funny"], [host, "Rosa, what about renewals?"]];
