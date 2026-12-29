@@ -130,3 +130,12 @@ button { cursor: pointer; }
 @media (max-width: 720px) { #seats { grid-template-columns: repeat(4, minmax(0, 1fr)); } #seats img { width: 52px; height: 52px; } }
 @media (min-width: 1700px) { #seats img { width: 110px; height: 110px; } #seats button { grid-template-columns: 1fr; } }
 @media (min-width: 2600px) { #seats img { width: 160px; height: 160px; } }
+
+/* office: smaller portrait low on the left so the window and gym stay in view; two-on-one */
+#room.solo #stage { grid-template-columns: minmax(150px, 240px) 1fr; min-height: 0; }
+#room.solo #screen { max-width: 240px; }
+#room.duo #stage { grid-template-columns: minmax(130px, 200px) 1fr; }
+#room.duo #screen { max-width: 200px; }
+#room.duo #seats { grid-template-columns: repeat(2, minmax(0, 200px)); }
+#faces figure.picked img { outline: 4px solid #fff; outline-offset: 3px; }
+#duo[aria-pressed="true"] { background: var(--orange); color: #111; text-shadow: none; }

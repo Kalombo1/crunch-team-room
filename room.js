@@ -26,11 +26,11 @@
     en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nick", meetdone: "The interview with Nick is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
-          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
+          thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", duo: "Two-on-one", duoon: "Two-on-one: tap two faces", duopick: n => "Now tap a second person to join " + n + ".", with2: (a, b) => "Meeting with " + a + " and " + b, onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Las voces necesitan el enlace completo de la sala, el que termina en #room= y un código largo. Abre ese enlace una vez en esta computadora, y después esta dirección sencilla también abrirá la sala completa.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nick", meetdone: "La entrevista con Nick terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
-          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
+          thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", duo: "Dos a uno", duoon: "Dos a uno: toca dos caras", duopick: n => "Ahora toca a otra persona para unirse a " + n + ".", with2: (a, b) => "Reunión con " + a + " y " + b, onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
   const W = () => WORDS[lang];
@@ -65,6 +65,7 @@
   let phones = localStorage.getItem("crunchroom-phones") === "1"; // headphones: fast voice cut-in; off = room speaker mode
   let nick = false; // Nick (Nicolas Catapano, PT manager) sitting in, set by the button
   let solo = null; // set when Kalombo taps one face for a private one-on-one
+  let duo = false, duoFirst = null, office = false; // two-on-one in his office: he taps two faces
   let team = valid ? SEATS.filter(s => pack.team.some(p => p.k === s.k)).map(s => ({ ...s, url: pack.team.find(p => p.k === s.k).url, seen: 0, turn: null, floorId: 0, ws: null, rate: 16000 })) : [];
   const empty = SEATS.filter(s => !team.some(p => p.k === s.k));
   const log = [];
@@ -136,7 +137,7 @@
     const news = log.slice(p.seen).filter(x => x.who !== p.n && !x.side).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n");
     const first = !p.met; p.met = true; p.seen = log.length;
     const parts = ["Team meeting.", tongue()];
-    if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
+    if (first) { const j = JOB[p.k] || {}; parts.push((solo ? host + " is meeting with you one-on-one in his office" : office ? host + " is meeting in his office with just two of the team: you and " + team.filter(x => x !== p).map(x => x.n + " (" + x.en + ")").join(", ") + ". Nobody else is here" : host + " is here in person, with " + team.map(x => x.n + " (" + x.en + ")").join(", ")) + ". You are " + p.n + ", " + p.en + ". " + about() + "\n\nHow the Hive works: " + HIVE + "\n\nYour job description: " + (j.about || "") + " " + (j.stake || "")); }
     if (news) parts.push("Said since you last spoke:\n" + news);
     if (p.unheard) parts.push(host + " spoke up before anyone heard your last answer. Say it again only if it still matters.");
     p.unheard = false;
@@ -285,17 +286,20 @@
   let lastIdx = 0, cutIn = null;
   let muted = false, blocked = false, rec = null, base = 0, finals = [], interim = "", interimAt = -1, lastHeard = 0, lastFinal = false, restartAt = 0, fails = 0;
   const words = x => plain(x).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(Boolean);
+  // Small words both people use all the time ("I", "you", "the") say nothing about who spoke, so only the content words are compared.
+  const STOPW = new Set("a an the i you he she we they it me my your our his her their them us is are was were be been am do does did to of in on at for with and or but so if that this these those what when where how why who can could would should will just yeah ok okay um uh like not no yes have has had there here then than about from as by up out get got go going know think want really very all some any one two maybe well right let lets im youre its thats dont el la los las un una y o que de en es por para con lo se no si yo tu mi su".split(" "));
+  const cw = x => words(x).filter(w => w.length > 1 && !STOPW.has(w));
   const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|un momento|perdon)\b/;
   function echo(text) {
-    const w = words(text); if (!w.length) return true;
+    const w = cw(text); if (!w.length) return audible(); // only small words: his if she is quiet
     const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
     const out = new Set(heardOut.flatMap(t => words(t.text || "")));
     if (!out.size) return false;
     const stems = new Set([...out].map(x => x.slice(0, 4)));
     const hit = w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length;
     if (audible()) {
-      if (CUT.test(w.filter(x => !out.has(x)).join(" "))) return false; // a "stop" she didn't just say herself
-      if (w.length < 4) return true; // too short to tell over a voice
+      if (CUT.test(words(text).filter(x => !out.has(x)).join(" "))) return false; // a "stop" she didn't just say herself
+      if (w.length < 3) return true; // too short to tell over a voice
       return hit / w.length >= 0.35; // speech recognition garbles the speakers, so a third of her words is enough to call it her
     }
     return hit / w.length >= 0.6;
@@ -309,17 +313,17 @@
   const nearEnd = () => !!(current && current.complete && !current.chunks.length && ctx && cursor - ctx.currentTime < 2.2);
   // Words over her voice that aren't hers: her own name from him, a language switch, or a few words that barely match what she is saying.
   function overHer(text) {
-    const w = words(text); if (!w.length) return false;
+    const w = cw(text); if (!w.length) return false;
     const out = new Set(heardOut.flatMap(t => words(t.text || ""))); const stems = new Set([...out].map(x => x.slice(0, 4)));
     const fresh = w.filter(x => !out.has(x) && !(x.length > 3 && stems.has(x.slice(0, 4))));
     const who = current ? current.p : null;
     if (who && fresh.some(x => (who.alias || []).includes(x))) return true;
     if (/\b(spanish|espanol|english|ingles)\b/.test(fresh.join(" "))) return true;
-    return phones ? w.length >= 3 && fresh.length / w.length >= 0.6 : w.length >= 5 && fresh.length / w.length >= 0.8;
+    return phones ? w.length >= 2 && fresh.length / w.length >= 0.6 : w.length >= 3 && fresh.length / w.length >= 0.75;
   }
   // After a cut-in her voice can still trail into the mic: a line that is mostly her recent words is hers, not his.
   function herWords(text) {
-    const w = words(text); if (w.length < 3) return false;
+    const w = cw(text); if (w.length < 3) return false;
     const out = new Set([...heardOut, current, ahead].filter(Boolean).flatMap(t => words(t.text || ""))); if (!out.size) return false;
     const stems = new Set([...out].map(x => x.slice(0, 4)));
     return w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length / w.length >= 0.7;
@@ -374,7 +378,7 @@
       if (audible() && !cutIn) {
         // Her own voice comes back through the mic. Throw it away, unless he clearly says stop or wait.
         let heard = "";
-        for (let i = Math.max(base, e.resultIndex); i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = i + 1; }
+        for (let i = e.resultIndex; i < n; i++) { const tr = e.results[i][0].transcript.trim(); if (!echo(tr)) heard += " " + tr; if (e.results[i].isFinal) base = Math.max(base, i + 1); } // every changed line, so his words are seen even when her echo lands after them
         const fin = e.results[n - 1].isFinal, hw = heard.trim();
         const stopIt = cutWord(heard) || overHer(heard);
         if (stopIt && nearEnd()) { // she is on her last words: don't cut her question off, keep what he said for right after
@@ -480,7 +484,7 @@
       return b;
     }));
     $("faces").replaceChildren(...[...team, ...empty].map(p => { const here = team.includes(p); const f = el("figure", null, here ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", here ? p[lang] : p[lang] + " · " + W().soon));
-      if (here && valid && !live && !over) { f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", (lang === "es" ? "Reunión a solas con " : "One-on-one with ") + p.n); f.onclick = () => start(p); f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); start(p); } }; }
+      if (here && valid && !live && !over) { f.tabIndex = 0; f.setAttribute("role", "button"); f.setAttribute("aria-label", (lang === "es" ? "Reunión a solas con " : "One-on-one with ") + p.n); const pick = () => { if (!duo) return start(p); if (!duoFirst || duoFirst === p) { duoFirst = p; seats(); $("why").textContent = W().duopick(p.n); return; } start([duoFirst, p]); }; f.onclick = pick; f.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); pick(); } }; if (duo && duoFirst === p) f.classList.add("picked"); }
       return f; }));
   }
   function write(x) {
@@ -582,7 +586,8 @@
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     ["nick", "nick0"].forEach(id => { const b = $(id); if (b) { b.textContent = nick ? W().nickin : W().nickout; b.setAttribute("aria-pressed", String(nick)); } });
     { const g = $("mins"); if (g && g.querySelector) { g.setAttribute("aria-label", W().len); g.querySelector("span").textContent = W().len; g.querySelectorAll("button").forEach(b => { b.classList.toggle("on", +b.dataset.m === mins); b.setAttribute("aria-pressed", String(+b.dataset.m === mins)); }); } }
-    $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : lang === "es" ? "Sala del equipo" : "Team room";
+    $("title").textContent = solo ? (lang === "es" ? "Reunión con " : "One-on-one with ") + solo.n : office && team.length === 2 ? W().with2(team[0].n, team[1].n) : lang === "es" ? "Sala del equipo" : "Team room";
+    { const d = $("duo"); if (d && d.setAttribute) { d.textContent = duo ? W().duoon : W().duo; d.setAttribute("aria-pressed", String(duo)); } }
     $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next; $("hush").textContent = W().hush; const hb = $("phones"); if (hb) { hb.textContent = phones ? W().hp : W().spk; hb.setAttribute("aria-pressed", String(phones)); } $("meet").textContent = W().meet; const fs = !!document.fullscreenElement; ["full", "full0"].forEach(id => { const b = $(id); if (b) { b.textContent = fs ? W().unfull : W().full; b.setAttribute("aria-pressed", String(fs)); } });
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
@@ -594,7 +599,8 @@
   let micStream = null;
   async function start(only) {
     if (live || $("go").disabled) return;
-    if (only && only.k) { solo = only; team = [only]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=3"; g.classList.add("office"); } $("room").classList.add("solo"); labels(); }
+    if (Array.isArray(only)) { team = only; office = true; } else if (only && only.k) { solo = only; team = [only]; office = true; }
+    if (office) { const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=4"; g.classList.add("office"); } $("room").classList.add("solo"); if (!solo) $("room").classList.add("duo"); labels(); }
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
     try { outBus = ctx.createGain(); outBus.connect(ctx.destination); outA = ctx.createAnalyser(); outA.fftSize = 1024; outBus.connect(outA); } catch (e) { outBus = null; }
@@ -602,7 +608,7 @@
     setInterval(meter, 50);
     const got = await Promise.allSettled(team.map(p => connect(p, heardFrom)));
     if (got.every(g => g.status === "rejected")) { $("why").textContent = W().nobody; $("go").textContent = W().retry; $("go").disabled = false; return; }
-    live = true; over = false; t0 = Date.now(); room.className = "live";
+    live = true; over = false; t0 = Date.now(); room.classList.remove("idle"); room.classList.add("live");
     $("door").hidden = true; $("table").hidden = false; $("clock").hidden = false;
     tick = setInterval(() => {
       settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 60 ? "late" : "";
@@ -638,6 +644,7 @@
     if (live) { const e = { who: "Room", text: on ? "Nick joined the meeting." : "Nick left the meeting.", c: "#888", heard: true }; write(e); }
   }
   ["nick", "nick0"].forEach(id => { const b = $(id); if (b) b.onclick = () => setNick(!nick); });
+  { const d = $("duo"); if (d) d.onclick = () => { if (live) return; duo = !duo; duoFirst = null; labels(); seats(); $("why").textContent = valid ? W().ready(team.map(p => p.n).join(", ")) : W().closed; }; }
   { const g = $("mins"); if (g && g.querySelectorAll) g.querySelectorAll("button").forEach(b => b.onclick = () => { if (live) return; mins = +b.dataset.m; LIMIT = mins * 60; try { localStorage.setItem("crunch-room-mins", String(mins)); } catch (e) {} labels(); }); }
   $("screen").onclick = () => { if (live && (current || audible())) bargeIn(); };
   addEventListener("keydown", e => { if (e.code === "Space" && live && document.activeElement === document.body && (current || audible())) { e.preventDefault(); bargeIn(); } }); $("end").onclick = () => finishAll(W().allleft);
@@ -660,7 +667,7 @@
     fx.demo = true; live = true; t0 = Date.now(); $("door").hidden = true; $("table").hidden = false; document.getElementById("room").className = "live";
     team.forEach(p => { p.ws = { readyState: 3, send() {}, close() {} }; });
     const solo1 = /[?&]solo=1\b/.test(location.search);
-    if (solo1) { solo = team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=3"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
+    if (solo1) { solo = team.find(x => x.k === "maya") || team[0]; team = [solo]; const g = document.querySelector("#gym img"); if (g) { g.src = "img/office.jpg?v=4"; g.classList.add("office"); } document.getElementById("room").classList.add("solo"); labels(); }
     const sp = team.find(x => x.k === "maya") || team[0];
     current = { p: sp, said: true, text: "", chunks: [] }; seats(); show(current);
     const lines = [[host, "I'd like to lose 15 pounds"], [host, "Exactly, sign me up!"], [host, "No, I can't afford that right now"], [host, "My knee hurts, it's been a struggle"], [host, "haha that's funny"], [host, "Rosa, what about renewals?"]];
