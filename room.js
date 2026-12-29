@@ -17,7 +17,7 @@
     { k: "elena", n: "Elena", en: "Corporate Wellness / Outreach", es: "Bienestar corporativo",            c: "#c9a227", alias: ["elena", "helena", "elaina"] },
     { k: "luna",  n: "Luna",  en: "Content and Member Stories",    es: "Contenido e historias de miembros", c: "#ff7a59", alias: ["luna", "loona"] },
   ];
-  const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=3" : "img/empty.svg";
+  const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=4" : "img/empty.svg";
 
   const WORDS = {
     en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Tap Talk, speak, and tap it again when you finish.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",

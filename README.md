@@ -40,7 +40,7 @@ Voice works in Chrome, Edge and Safari. In other browsers, type instead.
 
 - `index.html`, `room.css`, `room.js`: the room
 - `img/gym.jpg`: a big Crunch club floor with a HIIT zone, blended from photos of real Crunch floors (AI-generated, with the real Crunch logo placed on the machines, walls, rig plates and lit sign)
-- `img/kick.jpg`, `rosa.jpg`, `marco.jpg`, `sofia.jpg`, `maya.jpg`, `elena.jpg`, `luna.jpg`: photo-style portraits, AI-generated faces of fictional people, in black zip-up fleeces with the real Crunch logo on the left chest
+- `img/kick.jpg`, `rosa.jpg`, `marco.jpg`, `sofia.jpg`, `maya.jpg`, `elena.jpg`, `luna.jpg`: photo-style portraits, AI-generated faces of fictional people, in thin black zip-up jackets with the real Crunch logo on the left chest
 - `img/crunch-pt-logo.png`: the Crunch Personal Training logo
 
 - A meeting runs up to 10 minutes, because each agent is set to end a conversation at 10 minutes. The clock turns orange near the end.
