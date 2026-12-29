@@ -466,7 +466,7 @@
   // Once the meeting is live, a face stays on screen the whole time: the one-on-one agent, or whoever spoke last. Never the logo.
   let lastFace = null;
   // In the office the seated agent takes the place of the left visitor chair (removed from the office picture), and the desk hides the feet.
-  const SPOT = { cx: 440, top: 276, h: 425, desk: 558, w: 1280, ht: 720 }; // office.jpg pixels
+  const SPOT = { cx: 445, top: 246, h: 480, desk: 558, w: 1280, ht: 720 }; // office.jpg pixels
   const sitting = () => { const s = document.getElementById("sitter"); return !!(s && !s.hidden); };
   function placeSit() {
     const box = document.getElementById("sitter"), im = document.getElementById("sitimg"); if (!box || box.hidden || !im.naturalWidth) return;
