@@ -90,3 +90,7 @@ button { cursor: pointer; }
 .nick { background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--line); border-radius: 999px; padding: 10px 16px; font-weight: 700; }
 .nick[aria-pressed="true"] { background: #2e7d4f; border-color: #6fcf97; color: #fff; }
 #door .nick { margin: 0 8px 10px; }
+
+/* Keep the back wall (Crunch Pembroke Pines sign and the TV screens) in view between the top bar and the team. */
+#gym img { object-position: center top; }
+@media (min-width: 721px) { #door, #table { margin-top: max(0px, calc(17vw - 122px)); } }

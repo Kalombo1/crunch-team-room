@@ -6,12 +6,12 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src wss://api.elevenlabs.io wss://*.elevenlabs.io; base-uri 'none'; form-action 'none'">
 <link rel="icon" href="img/crunch-pt-logo.png">
-<link rel="stylesheet" href="room.css?v=10">
+<link rel="stylesheet" href="room.css?v=11">
 </head><body>
-<div id="gym" aria-hidden="true"><img src="img/gym.jpg?v=6" alt=""></div>
+<div id="gym" aria-hidden="true"><img src="img/gym.jpg?v=7" alt=""></div>
 <main id="room" class="idle">
   <header id="brand">
-    <img src="img/crunch-pt-logo.png" alt="Crunch Personal Training">
+    <img src="img/crunch-pembroke-pines.png?v=1" alt="Crunch Pembroke Pines">
     <div><p class="eyebrow">CRUNCH PEMBROKE PINES</p><h1 id="title">Team room</h1></div>
     <span id="clock" hidden>0:00</span>
     <div id="lang" role="group" aria-label="Language / Idioma"><button data-l="en" class="on">EN</button><button data-l="es">ES</button></div>
@@ -37,6 +37,7 @@
       <button id="round">Hear from everyone</button>
       <button id="meet">Meet Nick</button>
       <button id="hush">Stop her</button>
+      <button id="phones" aria-pressed="false" title="Room speaker: she stops when you say stop, wait or her name. Headphones: she also stops when you just start talking.">Room speaker</button>
       <button id="skip">Next</button>
       <form id="form"><label for="line">Or type</label><input id="line" autocomplete="off"><button id="sendb">Send</button></form>
       <button id="said" aria-expanded="false">What was said</button>
@@ -50,5 +51,5 @@
     <ol id="log"></ol>
   </aside>
 </main>
-<script src="room.js?v=34"></script>
+<script src="room.js?v=35"></script>
 </body></html>
