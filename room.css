@@ -159,6 +159,11 @@ button { cursor: pointer; }
 #room.sit #stage { grid-template-columns: minmax(200px, 30%) 1fr; }
 
 /* two-on-one and three-on-one: both/all agents sit in the room, the panels stay out of their way */
-#room.sit.duo #stage { grid-template-columns: 1fr; }
+#room.sit.duo #stage { grid-template-columns: 1fr; align-items: start; min-height: max(320px, calc(100vh - 300px)); }
+#room.sit.duo #screen { display: none; }
+#room.sit.duo #floor { justify-self: end; max-width: 340px; padding: 8px 18px; }
+#room.sit.duo #name { font-size: 24px; margin: 0; }
+#room.sit.duo #role { font-size: 12px; margin: 2px 0 0; }
+#room.sit.duo #words:empty { display: none; }
 #room.sit.duo #seats { grid-template-columns: repeat(3, minmax(0, 150px)); justify-content: center; }
 #trio[aria-pressed="true"] { background: var(--orange); color: #111; text-shadow: none; }
