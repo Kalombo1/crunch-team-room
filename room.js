@@ -20,13 +20,13 @@
   const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=4" : "img/empty.svg";
 
   const WORDS = {
-    en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Tap Talk, speak, and tap it again when you finish.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
-          nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Talk", done: "Done talking", wait: "One moment", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
-          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", floor: "The floor is yours.", missed: "I didn't catch that. Tap Talk and try again, or type it.",
+    en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
+          nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
+          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
           thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
-    es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Toca Hablar, habla, y tócalo otra vez al terminar.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
-          nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Hablar", done: "Terminé", wait: "Un momento", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
-          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", floor: "Tienes la palabra.", missed: "No te entendí. Toca Hablar y prueba otra vez, o escríbelo.",
+    es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
+          nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
+          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
           thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
@@ -94,7 +94,7 @@
       const s = (m.agent_response_event.agent_response || "").replace(/\[[a-z ]+\]/gi, "").replace(/^\s*(team meeting|reunión de equipo)[.:]\s*/i, "").replace(/\s+/g, " ").trim(); if (!s) return;
       t.text = t.text && !s.startsWith(t.text) ? t.text + " " + s : s; t.said = t.last = Date.now();
       if (!t.entry) { t.entry = { who: p.n, text: t.text, c: p.c, heard: false }; log.push(t.entry); } else t.entry.text = t.text;
-      if (t === current) show(t);
+      if (t === current) { show(t); handoff(t); }
       next();
     } else if (m.type === "agent_response_complete") { if (t.said) { t.complete = true; settle(); } }
   }
@@ -104,6 +104,7 @@
     return "Today is " + new Date().toLocaleDateString("en-US", { weekday: "long", month: "long", day: "numeric", year: "numeric" }) + ". " +
       "This is a team huddle for Crunch Pembroke Pines in the team room. " + host + ", the assistant general manager, runs it and makes every final call. " +
       "The team's goal is to drive personal training revenue. Speak to " + host + " directly, in two to four short spoken sentences. " +
+      "Everyone in the room hears everything that is said. You may ask one teammate a question by name, for example \"Rosa, what do you see?\", and they will answer you. Do it only when it helps " + host + ", and answer a teammate who asks you something. " + host + " can cut in at any time, and his word comes first. " +
       "Nothing starts by itself, and nobody outside this room is contacted. No member names or details are shared here.";
   }
   const tongue = () => lang === "es"
@@ -119,7 +120,7 @@
     p.unheard = false;
     parts.push(tongue());
     parts.push((why ? why + " " : "") + "It's your turn.");
-    const t = { p, chunks: [], text: "", at: Date.now(), last: 0 }; p.turn = t;
+    const t = { p, why, chunks: [], text: "", at: Date.now(), last: 0 }; p.turn = t;
     if (!send(p, { type: "user_message", text: parts.join("\n\n") })) t.failed = true;
     return t;
   }
@@ -128,7 +129,7 @@
     if (!current) {
       if (ahead) { current = ahead; ahead = null; } else if (queue.length) { const q = queue.shift(); current = ask(q.p, q.why); }
       if (current) { seats(); current.shown = false; show(current); feed(); settle(); }
-      else if (!talking && !closing) quiet();
+      else quiet();
     }
     if (current && current.said && !ahead && queue.length) { const q = queue.shift(); ahead = ask(q.p, q.why); }
   }
@@ -136,6 +137,18 @@
   function clearFloor() {
     if (current) { if (current.entry && !current.finished) current.entry.cut = true; stopTurn(current, !current.entry || !current.entry.heard); }
     stopTurn(ahead, true); current = ahead = null; queue = []; hush();
+  }
+  // When an agent asks a teammate a question by name, that teammate answers next. A few hops per thing Kalombo says, so it can't loop.
+  let hops = 0; const HOPS = 4;
+  function handoff(t) {
+    if (t.handed || hops >= HOPS) return;
+    const asked = t.text.split(/(?<=[.!?¿¡])\s+/).filter(x => /\?/.test(x)).map(x => " " + plain(x).replace(/[^a-z0-9 ]/g, " ") + " ").join(" ");
+    const to = team.find(p => p !== t.p && p.ws && asked.includes(" " + plain(p.n) + " "));
+    if (!to) return;
+    t.handed = true; hops++;
+    queue = queue.filter(q => q.p !== to);
+    if (ahead && ahead.p !== to) { queue.unshift({ p: ahead.p, why: ahead.why }); stopTurn(ahead, true); ahead = null; }
+    if (!ahead) queue.unshift({ p: to, why: t.p.n + " just asked you a question. Answer " + t.p.n + " directly." });
   }
   function call(people, why) { queue = people.filter(p => p.ws).map(p => ({ p, why })); next(); }
   function pick(text) {
@@ -146,7 +159,7 @@
   }
   function hostSays(text) {
     text = text.replace(/\s+/g, " ").trim(); if (!text) return;
-    clearFloor(); write({ who: host, text, heard: true }); call(pick(text));
+    clearFloor(); hops = 0; write({ who: host, text, heard: true }); call(pick(text));
   }
 
   /* ---------- sound ---------- */
@@ -158,9 +171,12 @@
       const b = ctx.createBuffer(1, c.length, t.p.rate), d = b.getChannelData(0); for (let i = 0; i < c.length; i++) d[i] = c[i] / 32768;
       const s = ctx.createBufferSource(); s.buffer = b; s.connect(ctx.destination);
       cursor = Math.max(cursor, ctx.currentTime + 0.06); s.start(cursor); cursor += b.duration; playing.push(s);
+      if (!heardOut.includes(t)) heardOut.push(t); t.until = Date.now() + (cursor - ctx.currentTime) * 1000 + 6000;
       s.onended = () => { playing = playing.filter(x => x !== s); };
     }
   }
+  const heardOut = []; // what came out of the speakers lately
+  const audible = () => !!ctx && (playing.length > 0 || ctx.currentTime < cursor + 0.3);
   function hush() { playing.forEach(s => { try { s.stop(); } catch (e) {} }); playing = []; cursor = 0; }
   function settle() {
     const t = current; if (!t || over) return;
@@ -172,32 +188,68 @@
   }
 
   /* ---------- the microphone ---------- */
-  // The browser's own speech recognition writes down what Kalombo says, in English or Spanish, and the room passes it on as words.
+  // The room listens the whole time. The browser's own speech recognition writes down what Kalombo says, in English or Spanish.
+  // What the agents say comes out of the speakers too, so anything that matches their recent words is left out,
+  // and when Kalombo speaks over an agent, she stops and the floor is his.
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
-  let talking = false, closing = false, rec = null, finals = [], interim = "", waitDone = 0;
-  function talk() {
-    if (closing || !SR) return;
-    if (!talking) {
-      clearFloor(); seats(); talking = true; busy(true); finals = []; interim = "";
-      $("talk").setAttribute("aria-pressed", "true"); $("talk").textContent = W().done; $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = W().listening; face(null);
-      rec = new SR(); rec.lang = lang === "es" ? "es-US" : "en-US"; rec.continuous = true; rec.interimResults = true;
-      rec.onresult = e => { interim = ""; for (let i = e.resultIndex; i < e.results.length; i++) { const r = e.results[i]; if (r.isFinal) finals.push(r[0].transcript.trim()); else interim += r[0].transcript; } $("words").textContent = [...finals, interim].join(" ") || W().listening; };
-      rec.onerror = () => {};
-      rec.onend = () => { if (talking) { try { rec.start(); } catch (e) {} } else finish(); };
-      try { rec.start(); } catch (e) {}
-      return;
-    }
-    talking = false; closing = true; $("talk").disabled = true; $("talk").textContent = W().wait;
-    try { rec.stop(); } catch (e) {}
-    waitDone = setTimeout(finish, 2500);
+  let muted = false, blocked = false, rec = null, base = 0, finals = [], interim = "", interimAt = -1, lastHeard = 0, lastFinal = false, restartAt = 0, fails = 0;
+  const words = x => plain(x).replace(/[^a-z0-9ñ ]/g, " ").split(/\s+/).filter(Boolean);
+  const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|para|alto|un momento|perdon)\b/;
+  function echo(text) {
+    const w = words(text); if (!w.length) return true;
+    const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
+    const out = new Set(heardOut.flatMap(t => words(t.text || "")));
+    if (!out.size) return false;
+    const stems = new Set([...out].map(x => x.slice(0, 4)));
+    const hit = w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length;
+    if (w.length < 3 && audible() && !CUT.test(w.join(" "))) return true; // too short to tell over a voice
+    return hit / w.length >= 0.6;
   }
-  function finish() {
-    clearTimeout(waitDone); if (!closing) return; closing = false; busy(false);
-    $("talk").disabled = false; $("talk").setAttribute("aria-pressed", "false"); $("talk").textContent = W().talk;
-    const s = [...finals, interim].join(" ").trim();
-    if (s) hostSays(s); else quiet(W().missed);
+  const want = () => live && !over && SR && !muted && !blocked;
+  function listen() {
+    if (rec || !want() || Date.now() < restartAt) return;
+    const r = new SR(); rec = r; base = 0; interim = ""; interimAt = -1;
+    r.lang = lang === "es" ? "es-US" : "en-US"; r.continuous = true; r.interimResults = true;
+    r.onstart = () => { fails = 0; };
+    r.onresult = e => {
+      if (rec !== r) return;
+      let saw = false; interim = ""; interimAt = -1;
+      for (let i = Math.max(base, e.resultIndex); i < e.results.length; i++) {
+        const tr = e.results[i][0].transcript.trim(), isEcho = echo(tr);
+        if (e.results[i].isFinal) { base = i + 1; if (tr && !isEcho) { finals.push(tr); saw = true; lastFinal = true; } }
+        else if (tr && !isEcho) { interim = tr; interimAt = i; saw = true; lastFinal = false; }
+      }
+      if (!saw) return;
+      lastHeard = Date.now();
+      const said = [...finals, interim].join(" ").trim();
+      if ((current || ahead || queue.length) && (finals.length || words(said).length >= 2 || CUT.test(plain(said)))) clearFloor();
+      if (!current) { face(null); $("name").textContent = host; $("name").style.color = ""; $("role").textContent = ""; $("words").textContent = said; }
+    };
+    r.onerror = e => { if (/not-allowed|service-not-allowed|audio-capture/.test(e.error)) { blocked = true; mic(); } };
+    r.onend = () => { if (rec !== r) return; rec = null; fails++; restartAt = Date.now() + (fails > 3 ? 2000 : 250); };
+    try { r.start(); } catch (e) { rec = null; restartAt = Date.now() + 1000; }
   }
-  const busy = on => { $("round").disabled = $("skip").disabled = $("line").disabled = on; };
+  function stopListening() { const r = rec; rec = null; if (r) { try { r.abort(); } catch (e) {} } finals = []; interim = ""; }
+  // Called every 200 ms: keep the mic on, and hand over what Kalombo said once he pauses.
+  function ear() {
+    if (!want()) { if (rec) stopListening(); return; }
+    listen();
+    const said = [...finals, interim].join(" ").trim(); if (!said) return;
+    if (Date.now() - lastHeard < (lastFinal ? 900 : 1800)) return;
+    if (interim && interimAt >= 0) base = Math.max(base, interimAt + 1);
+    finals = []; interim = ""; interimAt = -1;
+    hostSays(said);
+  }
+  function mic() {
+    const b = $("talk");
+    b.hidden = !SR; b.setAttribute("aria-pressed", String(muted || blocked)); b.textContent = muted || blocked ? W().unmute : W().talk;
+    if (!live) return;
+    if (!SR) { if (!current) quiet(W().novoice); return; }
+    if (blocked) { stopListening(); if (!current) quiet(W().blocked); return; }
+    if (muted) { stopListening(); if (!current) quiet(W().muted); return; }
+    if (!current) quiet();
+  }
+  function toggleMic() { if (blocked) { blocked = false; muted = false; fails = 0; restartAt = 0; } else muted = !muted; mic(); }
 
   /* ---------- what is on the screen ---------- */
   function face(p) {
@@ -215,7 +267,7 @@
       const status = !there ? p[lang] + " · " + W().soon : live && !p.ws ? W().left : current && current.p === p ? (current.said ? W().speaking : W().thinking) : p.note ? W()[p.note] : p[lang];
       b.append(pic, el("span", p.n), el("small", status));
       b.disabled = !there || (live && !p.ws);
-      b.onclick = () => { if (!live || talking || closing) return; clearFloor(); call([p], host + " turned to you."); };
+      b.onclick = () => { if (!live) return; clearFloor(); hops = 0; call([p], host + " turned to you."); };
       return b;
     }));
     $("faces").replaceChildren(...[...team, ...empty].map(p => { const f = el("figure", null, team.includes(p) ? "" : "soon"); f.style.setProperty("--c", p.c); const i = el("img"); i.src = FACE(p.k); i.alt = ""; f.append(i, el("figcaption", p.n), el("small", team.includes(p) ? p[lang] : p[lang] + " · " + W().soon)); return f; }));
@@ -229,7 +281,7 @@
     if (t.entry && !t.entry.heard) { t.entry.heard = true; write(t.entry); } else if (t.entry && t.entry.node) t.entry.node.textContent = t.text;
     if (t.said && !t.shown) { t.shown = true; seats(); }
   }
-  function quiet(msg) { seats(); face(null); $("name").textContent = ""; $("role").textContent = ""; $("words").textContent = msg || W().floor; }
+  function quiet(msg) { seats(); face(null); $("name").textContent = ""; $("role").textContent = ""; $("words").textContent = msg || (!SR ? W().novoice : blocked ? W().blocked : muted ? W().muted : W().floor); }
   function left(p) { if (over) return; if (p.turn) { p.turn.failed = true; if (ahead === p.turn) ahead = null; } seats(); if (!team.some(x => x.ws)) finishAll(W().gone); }
   const notes = () => log.filter(x => x.heard).map(x => x.who + ": " + x.text + (x.cut ? " (cut short)" : "")).join("\n\n");
 
@@ -237,7 +289,7 @@
     document.documentElement.lang = lang;
     document.querySelectorAll("#lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
     $("title").textContent = lang === "es" ? "Sala del equipo" : "Team room";
-    $("talk").textContent = talking ? W().done : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next;
+    $("talk").textContent = muted || blocked ? W().unmute : W().talk; $("round").textContent = W().round; $("skip").textContent = W().next;
     document.querySelector("#form label").textContent = W().type; $("line").placeholder = SR ? W().ph : W().phoff; $("sendb").textContent = W().send;
     $("said").textContent = $("saidh").textContent = W().said; $("copy").textContent = W().copy; $("shut").textContent = W().close; $("end").textContent = W().end;
     if (!live && !over) { $("why").textContent = valid ? W().ready(team.map(p => p.n).join(", ")) : W().closed; $("go").textContent = W().start; }
@@ -248,31 +300,36 @@
   async function start() {
     $("go").disabled = true; $("go").textContent = W().bringing; $("why").textContent = W().allow;
     ctx = new (window.AudioContext || window.webkitAudioContext)(); ctx.resume();
-    if (SR) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: true }); s.getTracks().forEach(t => t.stop()); } catch (e) {} }
+    if (SR) { try { const s = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true } }); s.getTracks().forEach(t => t.stop()); } catch (e) { if (e && e.name === "NotAllowedError") blocked = true; } }
     const got = await Promise.allSettled(team.map(p => connect(p, heardFrom)));
     if (got.every(g => g.status === "rejected")) { $("why").textContent = W().nobody; $("go").textContent = W().retry; $("go").disabled = false; return; }
-    $("talk").hidden = !SR; live = true; over = false; t0 = Date.now(); room.className = "live";
+    live = true; over = false; t0 = Date.now(); room.className = "live";
     $("door").hidden = true; $("table").hidden = false; $("clock").hidden = false;
     tick = setInterval(() => {
-      settle(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 120 ? "late" : "";
+      settle(); ear(); const s = Math.floor((Date.now() - t0) / 1000); $("clock").textContent = Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); $("clock").className = s > LIMIT - 120 ? "late" : "";
       if (s >= LIMIT - 5) finishAll(W().timeup);
     }, 200);
-    labels();
+    labels(); mic();
     call([team[0]], lang === "es" ? "Da la bienvenida a Kalombo en una frase corta y pregúntale en qué quiere trabajar hoy." : "Welcome Kalombo in one short sentence, and ask what he wants to work on today.");
   }
   function finishAll(msg) {
     if (over) return; over = true; live = false; clearInterval(tick); clearFloor(); team.forEach(p => { if (p.ws) p.ws.close(1000); });
-    if (talking) { talking = false; try { rec.stop(); } catch (e) {} }
+    stopListening();
     room.className = "over"; $("table").hidden = true; $("door").hidden = false; $("go").hidden = true;
     $("why").textContent = W().over + ". " + msg + W().copyfirst; $("side").hidden = false; sessionStorage.removeItem("crunch-team");
   }
 
-  document.querySelectorAll("#lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem("crunch-room-lang", lang); labels(); });
+  document.querySelectorAll("#lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; localStorage.setItem("crunch-room-lang", lang); stopListening(); labels(); });
   labels(); face(null);
   if (!valid) return;
   $("go").hidden = false; $("go").onclick = start;
-  $("talk").onclick = talk; $("end").onclick = () => finishAll(W().allleft);
-  $("round").onclick = () => { clearFloor(); call(team, host + " wants to hear from everyone."); };
+  $("talk").onclick = toggleMic; $("end").onclick = () => finishAll(W().allleft);
+  // Hear from everyone: each one, in turn, says her job title, her job and how she helps the trainers reach the goal. No hand-offs during the round.
+  function intro(p) {
+    return host + " wants to hear from everyone, one at a time. Introduce yourself in about 20 to 30 seconds, three or four short spoken sentences: your name and job title (" + p.en + "), what your job is, and how you help the department reach its personal training revenue goal. " +
+      "You are part of the support team behind the trainers: the trainers sell PT and deliver it. Don't ask a teammate anything this time; the next teammate speaks after you.";
+  }
+  $("round").onclick = () => { if (!live) return; clearFloor(); hops = HOPS; queue = team.filter(p => p.ws).map(p => ({ p, why: intro(p) })); next(); };
   $("skip").onclick = () => { if (current) { const t = current; if (t.entry) t.entry.cut = true; stopTurn(t, !t.entry); hush(); current = null; next(); } };
   $("form").onsubmit = e => { e.preventDefault(); const v = $("line").value; $("line").value = ""; hostSays(v); };
   $("said").onclick = () => { const open = $("side").hidden; $("side").hidden = !open; $("said").setAttribute("aria-expanded", String(open)); };
