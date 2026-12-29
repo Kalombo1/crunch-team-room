@@ -337,7 +337,10 @@
   function toggleMic() { if (blocked) { blocked = false; muted = false; fails = 0; restartAt = 0; } else muted = !muted; mic(); }
 
   /* ---------- what is on the screen ---------- */
+  // Once the meeting is live, a face stays on screen the whole time: the one-on-one agent, or whoever spoke last. Never the logo.
+  let lastFace = null;
   function face(p) {
+    if (p) lastFace = p; else if (live) p = solo || lastFace || team[0] || null;
     $("face").src = p ? FACE(p.k) : "img/crunch-pt-logo.png"; $("face").alt = p ? p.n : "Crunch";
     $("screen").style.setProperty("--c", p ? p.c : "#ed7424"); $("screen").className = p ? "" : "logo";
     $("tag").textContent = p ? p.n : "";
