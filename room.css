@@ -159,7 +159,7 @@ button { cursor: pointer; }
 #room.sit #stage { grid-template-columns: minmax(200px, 30%) 1fr; }
 
 /* two-on-one and three-on-one: both/all agents sit in the room, the panels stay out of their way */
-#room.sit.duo #stage { grid-template-columns: 1fr; align-items: start; min-height: max(320px, calc(100vh - 300px)); }
+#room.sit.duo #stage { grid-template-columns: 1fr; align-items: end; min-height: max(300px, calc(100vh - 420px)); }
 #room.sit.duo #screen { display: none; }
 #room.sit.duo #floor { justify-self: end; max-width: 340px; padding: 8px 18px; }
 #room.sit.duo #name { font-size: 24px; margin: 0; }
