@@ -23,11 +23,11 @@
   const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=4" : "img/empty.svg";
 
   const WORDS = {
-    en: { closed: "This room opens from a private link.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
+    en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
           said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nick", meetdone: "The interview with Nick is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
           thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", gone: "Everyone has left. The time may have run out." },
-    es: { closed: "Esta sala se abre con un enlace privado.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
+    es: { closed: "Las voces necesitan el enlace completo de la sala, el que termina en #room= y un código largo. Abre ese enlace una vez en esta computadora, y después esta dirección sencilla también abrirá la sala completa.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
           said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nick", meetdone: "La entrevista con Nick terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
           thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
@@ -49,8 +49,10 @@
     return { team: ids.map((id, i) => id ? { k: SEATS[i].k, url: "wss://api.elevenlabs.io/v1/convai/conversation?agent_id=agent_" + id } : null).filter(Boolean) };
   }
   let pack = null;
-  const raw = location.hash.slice(1), kept = /^room=/.test(raw);
-  if (kept) { try { pack = standing(raw.slice(5)); } catch (e) { pack = null; } }
+  let raw = location.hash.slice(1); try { raw = decodeURIComponent(raw); } catch (e) {}
+  if (!raw) { try { const saved = localStorage.getItem("crunch-room-link"); if (saved && /^room=/.test(saved)) raw = saved; } catch (e) {} } // this computer opened the room before: the plain address works too
+  const kept = /^room=/.test(raw);
+  if (kept) { try { const h = raw.slice(5).replace(/[^A-Za-z0-9+/=_-]/g, ""); pack = standing(h + "===".slice((h.length + 3) % 4)); if (pack) localStorage.setItem("crunch-room-link", "room=" + h); } catch (e) { pack = null; } }
   else {
     if (raw) history.replaceState(null, "", location.pathname);
     try { if (raw) { pack = await unpack(raw); sessionStorage.setItem("crunch-team", JSON.stringify(pack)); } else pack = JSON.parse(sessionStorage.getItem("crunch-team")); } catch (e) { pack = null; }
@@ -279,6 +281,7 @@
   const CUT = /\b(stop|wait|hold on|hang on|excuse me|espera|esperen|un momento|perdon)\b/;
   function echo(text) {
     const w = words(text); if (!w.length) return true;
+    if (!audible() && Date.now() - lastAud > 2000) return false; // she has been quiet for 2 seconds: whatever comes in now is him
     const now = Date.now(); while (heardOut.length && heardOut[0].until < now && heardOut[0] !== current) heardOut.shift();
     const out = new Set(heardOut.flatMap(t => words(t.text || "")));
     if (!out.size) return false;
@@ -304,6 +307,7 @@
   // After a cut-in her voice can still trail into the mic: a line that is mostly her recent words is hers, not his.
   function herWords(text) {
     const w = words(text); if (w.length < 3) return false;
+    if (!audible() && Date.now() - lastAud > 2000) return false; // she has been quiet: it's him, even if he repeats her words (role-play)
     const out = new Set([...heardOut, current, ahead].filter(Boolean).flatMap(t => words(t.text || ""))); if (!out.size) return false;
     const stems = new Set([...out].map(x => x.slice(0, 4)));
     return w.filter(x => out.has(x) || (x.length > 3 && stems.has(x.slice(0, 4)))).length / w.length >= 0.7;
