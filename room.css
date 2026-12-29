@@ -155,13 +155,12 @@ button { cursor: pointer; }
 #sitter img.think { animation: thinkfig 1.3s ease-in-out infinite; }
 #sitter img.hand { animation: handfig 1.6s ease-in-out infinite; }
 @keyframes handfig { 0%, 100% { filter: drop-shadow(0 10px 12px rgba(0,0,0,.45)); } 50% { filter: drop-shadow(0 0 16px #ffd36b) drop-shadow(0 10px 12px rgba(0,0,0,.45)); } }
-#room.sit #screen { visibility: hidden; }
-#room.sit #stage { grid-template-columns: minmax(200px, 30%) 1fr; }
+#room.sit #screen { display: none; }
+#room.sit #stage { grid-template-columns: 1fr; align-items: end; min-height: max(300px, calc(100vh - 420px)); }
+#room.sit #floor { justify-self: end; width: min(560px, 58%); }
 
 /* two-on-one and three-on-one: both/all agents sit in the room, the panels stay out of their way */
-#room.sit.duo #stage { grid-template-columns: 1fr; align-items: end; min-height: max(300px, calc(100vh - 420px)); }
-#room.sit.duo #screen { display: none; }
-#room.sit.duo #floor { justify-self: end; max-width: 340px; padding: 8px 18px; }
+#room.sit.duo #floor { width: auto; max-width: 340px; padding: 8px 18px; }
 #room.sit.duo #name { font-size: 24px; margin: 0; }
 #room.sit.duo #role { font-size: 12px; margin: 2px 0 0; }
 #room.sit.duo #words:empty { display: none; }
