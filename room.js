@@ -27,13 +27,13 @@
   const FACE = k => ["kick", "rosa", "marco", "sofia", "maya", "elena", "luna"].includes(k) ? "img/" + k + ".jpg?v=5" : "img/empty.svg";
 
   const WORDS = {
-    en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap her face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
+    en: { closed: "The voices need the full team room link, the one that ends with #room= and a long code. Open that link once on this computer, and after that this plain address will open the full room too.", ready: n => n + " will join. All of them are AI. Once it starts, just talk. The room listens the whole time, you can cut in whenever you like, and the team can ask each other questions. Tap Mute to pause the mic. To meet with just one person in your office, tap a face.", start: "Start the meeting", bringing: "Bringing everyone in", allow: "If your browser asks for the microphone, choose Allow.",
           nobody: "Nobody could join. Ask Claude for a fresh link.", retry: "Try again", talk: "Mute", unmute: "Unmute", round: "Hear from everyone", next: "Next", type: "Or type", ph: "Say something to the team", phoff: "Type to the team (voice isn't available in this browser)", send: "Send",
-          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nick is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nick", meetdone: "The interview with Nick is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nick is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
+          said: "What was said", copy: "Copy", copied: "Copied", close: "Close", end: "End meeting", listening: "Listening.", nickin: "Nic is in the meeting", hush: "Stop her", spk: "Room speaker", hp: "Headphones", meet: "Meet Nic", meetdone: "The interview with Nic is done. Open What was said and tap Copy to keep the transcript.", full: "Full screen", unfull: "Exit full screen", nickout: "Nic is not in the meeting", floor: "The floor is yours. Just talk.", muted: "Your mic is off. Tap Unmute to talk.", blocked: "Your browser blocked the microphone. Click the mic or lock icon in the address bar, choose Allow, then tap Unmute.", novoice: "This browser can't listen. Open the link in Chrome on a computer, or type below.",
           thinking: "Thinking", speaking: "Speaking", left: "Left", soon: "Voice coming soon", noanswer: "Didn't answer", over: "Meeting over", copyfirst: " Copy what was said before you close this tab.", allleft: "Everyone has left.", timeup: "The time ran out.", len: "Meeting length", duo: "Two-on-one", duoon: "Two-on-one: tap two faces", duopick: n => "Now tap a second person to join " + n + ".", with2: (a, b) => "Meeting with " + a + " and " + b, with3: (a, b, c) => "Conference room with " + a + ", " + b + " and " + c, trio: "Three-on-one", trioon: "Three-on-one: tap three faces", pickmore: (names, n) => "Now tap " + (n === 1 ? "one more person" : "two more people") + " to join " + names + ".", onemin: "One minute left in this meeting.", gone: "Everyone has left. The time may have run out." },
     es: { closed: "Las voces necesitan el enlace completo de la sala, el que termina en #room= y un código largo. Abre ese enlace una vez en esta computadora, y después esta dirección sencilla también abrirá la sala completa.", ready: n => "Se unirán " + n + ". Todos son IA. Cuando empiece, solo habla. La sala escucha todo el tiempo, puedes interrumpir cuando quieras, y el equipo puede hacerse preguntas entre sí. Toca Silenciar para pausar el micrófono. Para reunirte a solas con una persona en tu oficina, toca su cara.", start: "Empezar la reunión", bringing: "Llamando a todos", allow: "Si el navegador pide el micrófono, elige Permitir.",
           nobody: "Nadie pudo entrar. Pídele a Claude un enlace nuevo.", retry: "Intentar otra vez", talk: "Silenciar", unmute: "Activar micrófono", round: "Escuchar a todos", next: "Siguiente", type: "O escribe", ph: "Dile algo al equipo", phoff: "Escríbele al equipo (la voz no funciona en este navegador)", send: "Enviar",
-          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nick está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nick", meetdone: "La entrevista con Nick terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nick no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
+          said: "Lo que se dijo", copy: "Copiar", copied: "Copiado", close: "Cerrar", end: "Terminar reunión", listening: "Escuchando.", nickin: "Nic está en la reunión", hush: "Detenerla", spk: "Bocina del salón", hp: "Audífonos", meet: "Conocer a Nic", meetdone: "La entrevista con Nic terminó. Abre Lo que se dijo y toca Copiar para guardar la transcripción.", full: "Pantalla completa", unfull: "Salir de pantalla completa", nickout: "Nic no está en la reunión", floor: "Tienes la palabra. Solo habla.", muted: "Tu micrófono está apagado. Toca Activar micrófono para hablar.", blocked: "El navegador bloqueó el micrófono. Toca el ícono del micrófono o del candado en la barra de direcciones, elige Permitir y toca Activar micrófono.", novoice: "Este navegador no puede escuchar. Abre el enlace en Chrome en una computadora, o escribe abajo.",
           thinking: "Pensando", speaking: "Hablando", left: "Se fue", soon: "Voz muy pronto", noanswer: "No respondió", over: "Reunión terminada", copyfirst: " Copia lo que se dijo antes de cerrar esta pestaña.", allleft: "Todos se fueron.", timeup: "Se acabó el tiempo.", len: "Duración de la reunión", duo: "Dos a uno", duoon: "Dos a uno: toca dos caras", duopick: n => "Ahora toca a otra persona para unirse a " + n + ".", with2: (a, b) => "Reunión con " + a + " y " + b, with3: (a, b, c) => "Sala de juntas con " + a + ", " + b + " y " + c, trio: "Tres a uno", trioon: "Tres a uno: toca tres caras", pickmore: (names, n) => "Ahora toca " + (n === 1 ? "a una persona más" : "a dos personas más") + " para unirse a " + names + ".", onemin: "Queda un minuto de esta reunión.", gone: "Todos se fueron. Puede que se haya acabado el tiempo." },
   };
   let lang = localStorage.getItem("crunch-room-lang") === "es" ? "es" : "en";
@@ -67,7 +67,7 @@
   let mins = +localStorage.getItem("crunch-room-mins"); if (![15, 30, 45, 60].includes(mins)) mins = 30; // he picks the length on the opening screen
   let LIMIT = mins * 60, warned = false;
   let phones = localStorage.getItem("crunchroom-phones") === "1"; // headphones: fast voice cut-in; off = room speaker mode
-  let nick = false; // Nick (Nicolas Catapano, PT manager) sitting in, set by the button
+  let nick = false; // Nic (Nicolas Catapano, PT manager) sitting in, set by the button
   let solo = null; // set when Kalombo taps one face for a private one-on-one
   let duo = false, duoFirst = null, office = false; // two-on-one in his office: he taps two faces
   let grp = 0, picks = []; // 2 = two-on-one in his office, 3 = three-on-one in the conference room
@@ -161,9 +161,9 @@
   }
   // A round ("Hear from everyone"): everyone in lane order, each finishing before the next. Only "stop" or "wait" breaks in.
   let roundOn = false;
-  // Meet Nick: each agent introduces herself to Nick, then each asks him how he works, one at a time, and he answers.
+  // Meet Nic: each agent introduces themselves to Nic, then each asks him how he works, one at a time, and he answers.
   let meet = null, lastDone = null, meetDoneMsg, paused = null;
-  const nickIntro = p => "Nick (Nicolas Catapano), the PT manager the whole team answers to, is here to meet the team. Introduce yourself to Nick in about 20 seconds, three short spoken sentences: your name and job title (" + p.en + "), what you do for the trainers, and one way you will help him. Speak to Nick by name. Don't ask him anything yet, and don't ask a teammate anything; the next teammate speaks after you.";
+  const nickIntro = p => "Nic (Nicolas Catapano), the PT manager the whole team answers to, is here to meet the team. Introduce yourself to Nic in about 20 seconds, three short spoken sentences: your name and job title (" + p.en + "), what you do for the trainers, and one way you will help him. Speak to Nic by name. Don't ask him anything yet, and don't ask a teammate anything; the next teammate speaks after you.";
   function startMeet() {
     if (!live) return; paused = null; setNick(true); clearFloor(); hops = HOPS; roundOn = true;
     meet = { phase: "intro", i: 0, order: team.filter(p => p.ws) };
@@ -173,7 +173,7 @@
     while (meet && meet.i < meet.order.length && !meet.order[meet.i].ws) meet.i++;
     if (!meet || meet.i >= meet.order.length) { meet = null; meetDoneMsg = W().meetdone; return false; }
     meet.phase = "asked";
-    call([meet.order[meet.i]], "Now the team is interviewing Nick, to learn how he works and how to work with him. Ask Nick ONE short question about how he works, from your own job's point of view: for example how he wants updates from you, what matters most to him, what he expects from your lane, or how you can best help him reach $50,000 a month. Don't repeat a question a teammate already asked. Ask it in one or two sentences, end with the question, then stop and let him answer.");
+    call([meet.order[meet.i]], "Now the team is interviewing Nic, to learn how he works and how to work with him. Ask Nic ONE short question about how he works, from your own job's point of view: for example how he wants updates from you, what matters most to him, what he expects from your lane, or how you can best help him reach $50,000 a month. Don't repeat a question a teammate already asked. Ask it in one or two sentences, end with the question, then stop and let him answer.");
     return true;
   }
   function meetStep() {
@@ -181,7 +181,7 @@
     if (meet.phase === "intro") { meet.i = 0; return askNick(); }
     if (meet.phase === "reply") { if (lastDone && /\?\s*["”]?\s*$/.test(lastDone.text || "")) { meet.phase = "followed"; return false; } meet.i++; return askNick(); }
     if (meet.phase === "thanked") { meet.i++; return askNick(); }
-    return false; // waiting for Nick to answer
+    return false; // waiting for Nic to answer
   }
   function startRound() { paused = null; clearFloor(); hops = HOPS; roundOn = true; queue = team.filter(p => p.ws).map(p => ({ p, why: intro(p) })); next(); }
   const ROUND = /\b(introduce|introductions|hear from everyone|roll call|go around|around the room|present(e|a)n(se)?|presentaci[oó]n|cada una|una por una|one by one|one at a time)\b/;
@@ -258,9 +258,9 @@
       if (w.length && w.length <= 2 && w.every(x => FILL.has(x)) && !(asked && !w.every(x => HUM.has(x)))) { flight("listening sound", { text }); return; }
     }
     const fromNick = !!meet && meet.phase !== "intro";
-    write({ who: fromNick ? "Nick" : host, text, heard: true }); lastHostAt = Date.now(); follows = 0; hands = [];
+    write({ who: fromNick ? "Nic" : host, text, heard: true }); lastHostAt = Date.now(); follows = 0; hands = [];
     if (DEEP.test(" " + plain(text) + " ")) deepUntil = Date.now() + 60000;
-    fxText(fromNick ? "Nick" : host, text);
+    fxText(fromNick ? "Nic" : host, text);
     const pl = " " + plain(text).replace(/[^a-z0-9 ]/g, " ") + " ";
     const toEs = / (in spanish|en espanol|hablen en espanol|habla en espanol|spanish please|speak spanish) /.test(pl) || (lang === "en" && (pl.match(/ (que|por|para|como|esta|hola|todos|ustedes|equipo|gracias|ahora|quiero|nuestro|bienvenidos) /g) || []).length >= 2);
     const toEn = / (in english|en ingles|english please|speak english|hablen en ingles) /.test(pl);
@@ -278,9 +278,9 @@
     if (fromNick && !named.length && !ROUND.test(plain(text))) {
       const asker = meet.order[meet.i];
       if (asker && asker.ws) {
-        if (meet.phase === "asked") { meet.phase = "reply"; call([asker], "Nick just answered your question (see above). If one short follow-up would really help you work with him, ask it in one sentence and end with a question mark. Otherwise thank him in one short sentence and say in a few words how you will use what he said."); }
-        else if (meet.phase === "followed") { meet.phase = "thanked"; call([asker], "Nick answered your follow-up (see above). Thank him in one short sentence and say how you will use it. No more questions."); }
-        else call([asker], "Nick added something (see above). Respond to it in one short sentence. Don't ask him another question.");
+        if (meet.phase === "asked") { meet.phase = "reply"; call([asker], "Nic just answered your question (see above). If one short follow-up would really help you work with him, ask it in one sentence and end with a question mark. Otherwise thank him in one short sentence and say in a few words how you will use what he said."); }
+        else if (meet.phase === "followed") { meet.phase = "thanked"; call([asker], "Nic answered your follow-up (see above). Thank him in one short sentence and say how you will use it. No more questions."); }
+        else call([asker], "Nic added something (see above). Respond to it in one short sentence. Don't ask him another question.");
         return;
       }
     }
@@ -576,7 +576,7 @@
     finals = []; interim = ""; interimAt = -1;
     const before = current, n0 = log.length;
     hostSays(said);
-    pending = current && current !== before ? { text: said, at: Date.now(), turn: current, entry: log.slice(n0).find(x => x.heard && (x.who === host || x.who === "Nick")) } : null;
+    pending = current && current !== before ? { text: said, at: Date.now(), turn: current, entry: log.slice(n0).find(x => x.heard && (x.who === host || x.who === "Nic")) } : null;
   }
   function mic() {
     const b = $("talk");
@@ -802,7 +802,7 @@
   function setNick(on) {
     nick = on; labels();
     if (live) team.forEach(p => send(p, { type: "contextual_update", text: on ? "nick_present: yes" : "nick_present: no" }));
-    if (live) { const e = { who: "Room", text: on ? "Nick joined the meeting." : "Nick left the meeting.", c: "#888", heard: true }; write(e); }
+    if (live) { const e = { who: "Room", text: on ? "Nic joined the meeting." : "Nic left the meeting.", c: "#888", heard: true }; write(e); }
   }
   ["nick", "nick0"].forEach(id => { const b = $(id); if (b) b.onclick = () => setNick(!nick); });
   const setGrp = n => { if (live) return; grp = grp === n ? 0 : n; duo = grp === 2; picks = []; labels(); seats(); $("why").textContent = !valid ? W().closed : grp === 3 ? W().trioon : grp === 2 ? W().duoon : W().ready(team.map(p => p.n).join(", ")); };
